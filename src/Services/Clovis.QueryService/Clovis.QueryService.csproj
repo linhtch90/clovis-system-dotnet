@@ -17,6 +17,6 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.0" />
     <PackageReference Include="ClickHouse.Client" Version="1.0.0" />
-    <PackageReference Include="CassandraCSharpDriver" Version="3.20.0" />
+    <PackageReference Include="CassandraCSharpDriver" Version="3.23.0" />
   </ItemGroup>
 </Project>
