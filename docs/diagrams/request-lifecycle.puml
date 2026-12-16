@@ -1,0 +1,51 @@
+@startuml
+title Request Lifecycle — Checkout Flow End-to-End
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam rectangle {
+    BackgroundColor #ECF0F1
+    BorderColor #34495E
+    FontColor #2C3E50
+}
+
+rectangle Client as "Client\n(HTTP POST)" #E8F4FD
+
+rectangle Gateway as "Edge Gateway\n:8080\nRate Limit + Auth" #E8F8E8
+rectangle Ingestion as "Ingestion Service\n:8081\nIdempotency Barrier" #E8F8E8
+rectangle RiskEngine as "Risk Engine\n:8082\n3 Parallel Checks\n(25ms deadline)" #E8F8E8
+rectangle Ledger as "Ledger Service\n:8083\nACID Commit\n(Optimistic Lock)" #E8F8E8
+rectangle Postgres as "PostgreSQL\n(Ledger + Outbox)" #FEF9E7
+rectangle Kafka as "Kafka\n(Outbox Events)" #FADBD8
+rectangle StreamProc as "Stream Processor\n:8084\nMicro-Batch Sinks" #E8F8E8
+
+Client --> Gateway : POST /api/v1/transactions\nHeaders: Idempotency-Key, X-Tenant-Id
+Gateway --> Ingestion : HTTP Internal
+Ingestion --> RiskEngine : HTTP Internal
+RiskEngine --> Ledger : HTTP Internal
+Ledger --> Postgres : ACID Transaction\n(Balances + Entries + Outbox)
+Postgres --> Kafka : Outbox Relay\n(FOR UPDATE SKIP LOCKED)
+Kafka --> StreamProc : MassTransit Consumer
+
+note right of Gateway
+  0.5ms — Rate limit,
+  auth, routing
+end note
+
+note right of Ingestion
+  1ms — Redis Lua SET NX PX,
+  idempotency barrier
+end note
+
+note right of RiskEngine
+  5ms — StructuredTaskScope,
+  3 parallel risk checks
+end note
+
+note right of Ledger
+  8ms — Double-entry ledger,
+  outbox event staged
+  in same transaction
+end note
+
+@enduml

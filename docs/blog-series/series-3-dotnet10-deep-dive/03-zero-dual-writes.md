@@ -11,21 +11,14 @@ Eliminate dual-write risk with EF Core transactional outbox + MassTransit: event
 
 ## The Dual-Write Problem
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    TWO SEPARATE OPERATIONS                       │
-├─────────────────────────────────────────────────────────────────┤
-│  1. db.SaveChanges()  ──▶ PostgreSQL (ACID)                     │
-│  2. kafka.Produce()   ──▶ Kafka (Event)                         │
-└─────────────────────────────────────────────────────────────────┘
-        │                              │
-        │         FAILURE MODES        │
-        │                              │
-        ▼                              ▼
-   DB succeeds                    DB fails
-   Kafka fails                    Kafka succeeds
-   → Event LOST                   → GHOST EVENT
-```
+![Dual-Write Problem — Failure Modes](../../diagrams/dual-write-problem.svg)
+
+Two separate operations have no atomicity guarantee. Either system can fail independently:
+
+| Failure Mode | Result |
+|--------------|--------|
+| DB succeeds, Kafka fails | **Event LOST** — downstream never learns about the transaction |
+| DB fails, Kafka succeeds | **GHOST EVENT** — downstream processes a rolled-back transaction |
 
 ## Solution: Transactional Outbox
 

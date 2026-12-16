@@ -1,0 +1,25 @@
+@startuml
+title PGO Pipeline — Profile-Guided Optimization
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+
+rectangle Step1 as "1. Build with -p:TieredPGO=true" #E8F8E8
+rectangle Step2 as "2. Training Run\n(Generates *.pgd files)" #E8F8E8
+rectangle Step3 as "3. Publish with -p:OptimizePGO=true\n(Uses *.pgd for optimization)" #E8F8E8
+rectangle Step4 as "4. Native Code with\nProfile-Guided Optimizations" #E8F6F3
+
+Step1 --> Step2
+Step2 --> Step3
+Step3 --> Step4
+
+note right of Step4
+  Optimizations Applied:
+  - Inlining based on call frequency
+  - Branch prediction from profile data
+  - Loop unrolling for hot loops
+  - Devirtualization of interface calls
+  - Dead code elimination from profiles
+end note
+
+@enduml

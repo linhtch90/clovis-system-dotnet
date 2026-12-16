@@ -1,0 +1,29 @@
+@startuml
+title Dual-Write Problem — Failure Modes
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam rectangle {
+    BackgroundColor #ECF0F1
+    BorderColor #34495E
+    FontColor #2C3E50
+}
+
+rectangle Step1 as "1. db.SaveChanges()\n→ PostgreSQL (ACID)" #FADBD8
+rectangle Step2 as "2. kafka.Produce()\n→ Kafka (Event)" #FADBD8
+
+rectangle Fail1 as "DB succeeds\nKafka fails\n→ EVENT LOST" #FADBD8
+rectangle Fail2 as "DB fails\nKafka succeeds\n→ GHOST EVENT" #FADBD8
+
+Step1 --> Step2
+Step1 ..> Fail1 : Failure
+Step2 ..> Fail2 : Failure
+
+note bottom of Fail1
+  Two separate operations
+  have no atomicity guarantee.
+  Either system can fail
+  independently.
+end note
+
+@enduml

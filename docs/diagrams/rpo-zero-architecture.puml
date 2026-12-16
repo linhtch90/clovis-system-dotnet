@@ -1,0 +1,26 @@
+@startuml
+title RPO=0 Architecture — Transactional Outbox as Source of Truth
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+
+rectangle Client as "1. Client Request" #E8F4FD
+
+rectangle DBTxn as "2. Single DB Transaction\n- UPDATE account_balances\n- INSERT ledger_entries\n- INSERT outbox_events  ← EVENT STAGED (RPO=0)" #EBF5FB
+
+rectangle Relay as "3. Outbox Relay\n(Async, At-Least-Once)\n- Kafka (acks=all,\n min.insync.replicas=2)" #EBF5FB
+
+rectangle Consumer as "4. Consumer Processing\n- ClickHouse (Analytics)\n- ScyllaDB (Telemetry)\n- Redis Invalidation" #EAF2F8
+
+Client --> DBTxn
+DBTxn --> Relay
+Relay --> Consumer
+
+note right of DBTxn
+  KEY INSIGHT:
+  Outbox table = Source of Truth for DR
+  If Kafka/ClickHouse/ScyllaDB fail
+  → Replay from Outbox
+end note
+
+@enduml

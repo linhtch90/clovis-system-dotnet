@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="1072px" preserveAspectRatio="none" style="width:329px;height:1072px;" version="1.1" viewBox="0 0 329 1072" width="329px" zoomAndPan="magnify"><defs><filter height="300%" id="f1ot5ncscvqzhh" width="300%" x="-1" y="-1"><feGaussianBlur result="blurOut" stdDeviation="2.0"/><feColorMatrix in="blurOut" result="blurOut2" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .4 0"/><feOffset dx="4.0" dy="4.0" in="blurOut2" result="blurOut3"/><feBlend in="SourceGraphic" in2="blurOut3" mode="normal"/></filter></defs><g><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="223" x="56" y="10.69">Request Lifecycle — Checkout Flow End-to-End</text><!--MD5=[0ba5ee7700168656dc1b457c6fe9fdac]
+entity Client--><rect fill="#E8F4FD" filter="url(#f1ot5ncscvqzhh)" height="47.24" style="stroke: #34495E; stroke-width: 1.5;" width="79" x="26" y="21.36"/><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="28" x="36" y="42.05">Client</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="59" x="36" y="55.67">(HTTP POST)</text><!--MD5=[49cbbb1648246ecd0e2d56eda0c19f08]
+entity Gateway--><rect fill="#E8F8E8" filter="url(#f1ot5ncscvqzhh)" height="60.86" style="stroke: #34495E; stroke-width: 1.5;" width="103" x="14" y="157.6"/><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="69" x="24" y="178.29">Edge Gateway</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="27" x="24" y="191.91">:8080</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="83" x="24" y="205.53">Rate Limit + Auth</text><!--MD5=[ae7076b9f32c34d4ddc3e56ff44d3bce]
+entity Ingestion--><rect fill="#E8F8E8" filter="url(#f1ot5ncscvqzhh)" height="60.86" style="stroke: #34495E; stroke-width: 1.5;" width="119" x="6" y="293.46"/><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="82" x="16" y="314.15">Ingestion Service</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="27" x="16" y="327.77">:8081</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="99" x="16" y="341.39">Idempotency Barrier</text><!--MD5=[ae8da88a94b5ae5aad056c3b07522db3]
+entity RiskEngine--><rect fill="#E8F8E8" filter="url(#f1ot5ncscvqzhh)" height="74.4799" style="stroke: #34495E; stroke-width: 1.5;" width="102" x="14.5" y="429.32"/><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="55" x="24.5" y="450.01">Risk Engine</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="27" x="24.5" y="463.63">:8082</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="82" x="24.5" y="477.25">3 Parallel Checks</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="77" x="24.5" y="490.8699">(25ms deadline)</text><!--MD5=[75c5b6bcfaa400662a1972abe6c42940]
+entity Ledger--><rect fill="#E8F8E8" filter="url(#f1ot5ncscvqzhh)" height="74.4799" style="stroke: #34495E; stroke-width: 1.5;" width="100" x="15.5" y="578.8"/><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="70" x="25.5" y="599.49">Ledger Service</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="27" x="25.5" y="613.11">:8083</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="62" x="25.5" y="626.73">ACID Commit</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="80" x="25.5" y="640.3499">(Optimistic Lock)</text><!--MD5=[7fbd20eab0f047d95d8cf961cd333b40]
+entity Postgres--><rect fill="#FEF9E7" filter="url(#f1ot5ncscvqzhh)" height="47.24" style="stroke: #34495E; stroke-width: 1.5;" width="106" x="12.5" y="742.28"/><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="55" x="22.5" y="762.97">PostgreSQL</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="86" x="22.5" y="776.59">(Ledger + Outbox)</text><!--MD5=[59ceac3e1bb6f0ece56988f2042cffc2]
+entity Kafka--><rect fill="#FADBD8" filter="url(#f1ot5ncscvqzhh)" height="47.24" style="stroke: #34495E; stroke-width: 1.5;" width="96" x="17.5" y="878.52"/><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="26" x="27.5" y="899.21">Kafka</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="76" x="27.5" y="912.83">(Outbox Events)</text><!--MD5=[50f11fd9eba802a9eae3406f8a3f333b]
+entity StreamProc--><rect fill="#E8F8E8" filter="url(#f1ot5ncscvqzhh)" height="60.86" style="stroke: #34495E; stroke-width: 1.5;" width="105" x="13" y="1000.76"/><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="84" x="23" y="1021.45">Stream Processor</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="27" x="23" y="1035.07">:8084</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="85" x="23" y="1048.69">Micro-Batch Sinks</text><path d="M152.5,169.41 L152.5,184.03 L117.33,188.03 L152.5,192.03 L152.5,206.65 A0,0 0 0 0 152.5,206.65 L268.5,206.65 A0,0 0 0 0 268.5,206.65 L268.5,179.41 L258.5,169.41 L152.5,169.41 A0,0 0 0 0 152.5,169.41 " fill="#FBFB77" filter="url(#f1ot5ncscvqzhh)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M258.5,169.41 L258.5,179.41 L268.5,179.41 L258.5,169.41 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="95" x="158.5" y="185.1">0.5ms — Rate limit,</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="63" x="158.5" y="198.72">auth, routing</text><path d="M159.5,305.27 L159.5,319.89 L125.31,323.89 L159.5,327.89 L159.5,342.51 A0,0 0 0 0 159.5,342.51 L317.5,342.51 A0,0 0 0 0 317.5,342.51 L317.5,315.27 L307.5,305.27 L159.5,305.27 A0,0 0 0 0 159.5,305.27 " fill="#FBFB77" filter="url(#f1ot5ncscvqzhh)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M307.5,305.27 L307.5,315.27 L317.5,315.27 L307.5,305.27 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="137" x="165.5" y="320.96">1ms — Redis Lua SET NX PX,</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="98" x="165.5" y="334.58">idempotency barrier</text><path d="M151.5,447.94 L151.5,462.56 L116.73,466.56 L151.5,470.56 L151.5,485.18 A0,0 0 0 0 151.5,485.18 L311.5,485.18 A0,0 0 0 0 311.5,485.18 L311.5,457.94 L301.5,447.94 L151.5,447.94 A0,0 0 0 0 151.5,447.94 " fill="#FBFB77" filter="url(#f1ot5ncscvqzhh)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M301.5,447.94 L301.5,457.94 L311.5,457.94 L301.5,447.94 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="139" x="157.5" y="463.63">5ms — StructuredTaskScope,</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="101" x="157.5" y="477.25">3 parallel risk checks</text><path d="M150.5,590.61 L150.5,612.04 L115.8,616.04 L150.5,620.04 L150.5,641.4699 A0,0 0 0 0 150.5,641.4699 L306.5,641.4699 A0,0 0 0 0 306.5,641.4699 L306.5,600.61 L296.5,590.61 L150.5,590.61 A0,0 0 0 0 150.5,590.61 " fill="#FBFB77" filter="url(#f1ot5ncscvqzhh)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M296.5,590.61 L296.5,600.61 L306.5,600.61 L296.5,590.61 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="135" x="156.5" y="606.3">8ms — Double-entry ledger,</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="99" x="156.5" y="619.92">outbox event staged</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="96" x="156.5" y="633.54">in same transaction</text><!--MD5=[c5767809faf5b81ae504c7997bd8c18e]
+link Client to Gateway--><path d="M65.5,68.96 C65.5,91.12 65.5,125.02 65.5,150.81 " fill="none" id="Client-&gt;Gateway" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="65.5,155.67,69.5,146.67,65.5,150.67,61.5,146.67,65.5,155.67" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="126" x="98" y="110.29">POST /api/v1/transactions</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="189" x="66.5" y="123.91">Headers: Idempotency-Key, X-Tenant-Id</text><!--MD5=[9774b873a76d5322f11effe9d0838a84]
+link Gateway to Ingestion--><path d="M65.5,218.74 C65.5,238.84 65.5,265.51 65.5,286.83 " fill="none" id="Gateway-&gt;Ingestion" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="65.5,291.75,69.5,282.75,65.5,286.75,61.5,282.75,65.5,291.75" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="66" x="66.5" y="260.15">HTTP Internal</text><!--MD5=[67f5062f09970ccf97999f2b64c45de7]
+link Ingestion to RiskEngine--><path d="M65.5,354.72 C65.5,374.47 65.5,400.67 65.5,422.65 " fill="none" id="Ingestion-&gt;RiskEngine" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="65.5,427.51,69.5,418.51,65.5,422.51,61.5,418.51,65.5,427.51" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="66" x="66.5" y="396.01">HTTP Internal</text><!--MD5=[a1ce9cb8931e09f73af6c44af5e83d56]
+link RiskEngine to Ledger--><path d="M65.5,504.02 C65.5,524.67 65.5,550.61 65.5,572.23 " fill="none" id="RiskEngine-&gt;Ledger" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="65.5,576.98,69.5,567.98,65.5,571.98,61.5,567.98,65.5,576.98" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="66" x="66.5" y="545.49">HTTP Internal</text><!--MD5=[6202dcac2675b7d99d9a7000a4e0f777]
+link Ledger to Postgres--><path d="M65.5,653.59 C65.5,678.92 65.5,712.19 65.5,735.74 " fill="none" id="Ledger-&gt;Postgres" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="65.5,740.59,69.5,731.59,65.5,735.59,61.5,731.59,65.5,740.59" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="82" x="97" y="694.97">ACID Transaction</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="143" x="66.5" y="708.59">(Balances + Entries + Outbox)</text><!--MD5=[b2663588abc5047d0d1dbb7928723956]
+link Postgres to Kafka--><path d="M65.5,789.98 C65.5,812.69 65.5,847.44 65.5,872.03 " fill="none" id="Postgres-&gt;Kafka" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="65.5,876.85,69.5,867.85,65.5,871.85,61.5,867.85,65.5,876.85" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="64" x="99.5" y="831.21">Outbox Relay</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="130" x="66.5" y="844.83">(FOR UPDATE SKIP LOCKED)</text><!--MD5=[af211533d1e2220a4c78c56b02e9e84b]
+link Kafka to StreamProc--><path d="M65.5,926.15 C65.5,945.15 65.5,972.46 65.5,994.33 " fill="none" id="Kafka-&gt;StreamProc" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="65.5,999.12,69.5,990.12,65.5,994.12,61.5,990.12,65.5,999.12" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="110" x="66.5" y="967.45">MassTransit Consumer</text><!--MD5=[5181371ec597b83c03f8b181eeda4a06]
+@startuml
+title Request Lifecycle — Checkout Flow End-to-End
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam rectangle {
+    BackgroundColor #ECF0F1
+    BorderColor #34495E
+    FontColor #2C3E50
+}
+
+rectangle Client as "Client\n(HTTP POST)" #E8F4FD
+
+rectangle Gateway as "Edge Gateway\n:8080\nRate Limit + Auth" #E8F8E8
+rectangle Ingestion as "Ingestion Service\n:8081\nIdempotency Barrier" #E8F8E8
+rectangle RiskEngine as "Risk Engine\n:8082\n3 Parallel Checks\n(25ms deadline)" #E8F8E8
+rectangle Ledger as "Ledger Service\n:8083\nACID Commit\n(Optimistic Lock)" #E8F8E8
+rectangle Postgres as "PostgreSQL\n(Ledger + Outbox)" #FEF9E7
+rectangle Kafka as "Kafka\n(Outbox Events)" #FADBD8
+rectangle StreamProc as "Stream Processor\n:8084\nMicro-Batch Sinks" #E8F8E8
+
+Client - -> Gateway : POST /api/v1/transactions\nHeaders: Idempotency-Key, X-Tenant-Id
+Gateway - -> Ingestion : HTTP Internal
+Ingestion - -> RiskEngine : HTTP Internal
+RiskEngine - -> Ledger : HTTP Internal
+Ledger - -> Postgres : ACID Transaction\n(Balances + Entries + Outbox)
+Postgres - -> Kafka : Outbox Relay\n(FOR UPDATE SKIP LOCKED)
+Kafka - -> StreamProc : MassTransit Consumer
+
+note right of Gateway
+  0.5ms — Rate limit,
+  auth, routing
+end note
+
+note right of Ingestion
+  1ms — Redis Lua SET NX PX,
+  idempotency barrier
+end note
+
+note right of RiskEngine
+  5ms — StructuredTaskScope,
+  3 parallel risk checks
+end note
+
+note right of Ledger
+  8ms — Double-entry ledger,
+  outbox event staged
+  in same transaction
+end note
+
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 17:22:07 GMT+07:00 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 25.0.3+9-LTS
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

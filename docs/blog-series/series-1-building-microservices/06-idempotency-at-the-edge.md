@@ -17,15 +17,18 @@ Implement atomic idempotency at the API Gateway using Redis Lua scripts (`SET NX
 
 ## 1. Problem Statement
 
+![Idempotency Pipeline — Client Retry Flow](../../diagrams/idempotency-pipeline.svg)
+
 In distributed systems, network failures and client retries are inevitable. A client posts a transaction, the server processes it, but the response is lost. The client retries. Without idempotency, the server processes the same transaction twice — a **double charge** in a financial system.
 
-```
-Client (retry) ──────▶ EdgeGateway ──────▶ Ingestion ──────▶ Risk ──────▶ Ledger
-     │                    │                   │              │           │
-     ▼                    ▼                   ▼              ▼           ▼
-Idempotency-Key      Rate Limit         Idempotency     Parallel     ACID
-checkout-001         1000/min           Barrier         Risk         Commit
-```
+Each service in the pipeline adds its own concern:
+
+| Service | Concern |
+|---------|---------|
+| **Edge Gateway** | Rate limiting: 1000/min per tenant |
+| **Ingestion Service** | Idempotency barrier via Redis Lua `SET NX PX` |
+| **Risk Engine** | StructuredTaskScope: 3 parallel checks with 25ms deadline |
+| **Ledger Service** | Optimistic locking + transactional outbox |
 
 **Idempotency** means: processing the same request multiple times produces the same result as processing it once. In Clovis, we enforce this at the Edge Gateway using an `Idempotency-Key` header and Redis-backed state.
 

@@ -1,0 +1,39 @@
+@startuml
+title Idempotency Pipeline — Client Retry Flow
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+
+rectangle Client as "Client (retry)\nIdempotency-Key:\ncheckout-001" #E8F4FD
+
+rectangle Gateway as "Edge Gateway\nRate Limit: 1000/min" #E8F8E8
+rectangle Ingestion as "Ingestion Service\nIdempotency Barrier" #E8F8E8
+rectangle Risk as "Risk Engine\nParallel Risk" #E8F8E8
+rectangle Ledger as "Ledger Service\nACID Commit" #E8F8E8
+
+Client --> Gateway : POST /transactions
+Gateway --> Ingestion : HTTP POST
+Ingestion --> Risk : HTTP POST
+Risk --> Ledger : HTTP POST
+
+note right of Gateway
+  Rate limiting, auth, routing
+end note
+
+note right of Ingestion
+  Idempotency-Key check via
+  Redis Lua SET NX PX
+end note
+
+note right of Risk
+  StructuredTaskScope:
+  3 parallel checks with
+  25ms deadline
+end note
+
+note right of Ledger
+  Optimistic locking +
+  transactional outbox
+end note
+
+@enduml

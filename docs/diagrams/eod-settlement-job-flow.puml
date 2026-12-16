@@ -1,0 +1,42 @@
+@startuml
+title EOD Settlement Reconciliation — Job Flow
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam rectangle {
+    BackgroundColor #ECF0F1
+    BorderColor #34495E
+    FontColor #2C3E50
+}
+
+rectangle Hangfire as "Hangfire Cron\n(00:15 UTC)" #E8F4FD
+rectangle Launch as "BatchController.LaunchJob()\n(dailySettlementReconciliationJob)" #E8F8E8
+rectangle Orchestrator as "BatchJobOrchestrationService.\nLaunchEodSettlementJobAsync()" #E8F8E8
+
+rectangle GetTenants as "Get tenants with transactions\non settlement date" #EBF5FB
+rectangle Parallel as "Parallel processing\n(semaphore, max 4)" #EBF5FB
+
+rectangle CalcTotals as "Calculate totals\nfrom outbox_events" #EAF2F8
+rectangle CompareVsExpected as "Compare vs expected\n(external source)" #EAF2F8
+rectangle ComputeDisc as "Compute discrepancy" #EAF2F8
+rectangle PersistSettlement as "Persist TenantSettlement" #EAF2F8
+
+rectangle Aggregate as "Aggregate results\n→ JobExecutionDto" #E8F6F3
+
+Hangfire --> Launch
+Launch --> Orchestrator
+Orchestrator --> GetTenants
+GetTenants --> Parallel
+Parallel --> CalcTotals
+Parallel --> CompareVsExpected
+Parallel --> ComputeDisc
+Parallel --> PersistSettlement
+PersistSettlement --> Aggregate
+
+note right of Parallel
+  Each partition processed
+  independently with semaphore
+  limiting concurrency to 4
+end note
+
+@enduml

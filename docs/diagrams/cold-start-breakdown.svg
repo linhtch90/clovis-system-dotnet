@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="508px" preserveAspectRatio="none" style="width:190px;height:508px;" version="1.1" viewBox="0 0 190 508" width="190px" zoomAndPan="magnify"><defs><filter height="300%" id="fveiuf9uvpg73" width="300%" x="-1" y="-1"><feGaussianBlur result="blurOut" stdDeviation="2.0"/><feColorMatrix in="blurOut" result="blurOut2" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .4 0"/><feOffset dx="4.0" dy="4.0" in="blurOut2" result="blurOut3"/><feBlend in="SourceGraphic" in2="blurOut3" mode="normal"/></filter></defs><g><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="104" x="46.5" y="10.69">Cold Start Breakdown</text><!--MD5=[8ad42e69c823d91e931492f14bc2a1bb]
+entity S--><rect fill="#FADBD8" filter="url(#fveiuf9uvpg73)" height="47.24" style="stroke: #000000; stroke-width: 1.5;" width="63" x="10" y="21.42"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="43" x="20" y="42.11">Standard</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="38" x="20" y="55.73">2100ms</text><!--MD5=[ca4fca654d8994778fee589c6b3ae58e]
+entity R--><rect fill="#E8F6F3" filter="url(#fveiuf9uvpg73)" height="47.24" style="stroke: #000000; stroke-width: 1.5;" width="71" x="108" y="21.42"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="51" x="118" y="42.11">R2R + PGO</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="32" x="118" y="55.73">800ms</text><!--MD5=[d0cae5ff9305becd6f502d4fe4f41481]
+entity S1--><rect fill="#FADBD8" filter="url(#fveiuf9uvpg73)" height="47.24" style="stroke: #000000; stroke-width: 1.5;" width="55" x="14" y="128.66"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="35" x="24" y="149.35">1. Load</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="32" x="24" y="162.97">300ms</text><!--MD5=[d3395af3100fe8cebf35265100c4415f]
+entity S2--><rect fill="#FADBD8" filter="url(#fveiuf9uvpg73)" height="47.24" style="stroke: #000000; stroke-width: 1.5;" width="58" x="12.5" y="235.9"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="24" x="22.5" y="256.59">2. JIT</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="38" x="22.5" y="270.21">1200ms</text><!--MD5=[6c7192638421eaf134d201765ac5db29]
+entity S3--><rect fill="#FADBD8" filter="url(#fveiuf9uvpg73)" height="47.24" style="stroke: #000000; stroke-width: 1.5;" width="71" x="6" y="343.14"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="51" x="16" y="363.83">3. Request</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="32" x="16" y="377.45">600ms</text><!--MD5=[423859321b02fb764742e96c7e691a59]
+entity R1--><rect fill="#E8F6F3" filter="url(#fveiuf9uvpg73)" height="47.24" style="stroke: #000000; stroke-width: 1.5;" width="55" x="116" y="128.66"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="35" x="126" y="149.35">1. Load</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="32" x="126" y="162.97">300ms</text><!--MD5=[fdba6e7774e828d7bdf93a3c3efba6ce]
+entity R2--><rect fill="#E8F6F3" filter="url(#fveiuf9uvpg73)" height="47.24" style="stroke: #000000; stroke-width: 1.5;" width="64" x="111.5" y="235.9"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="44" x="121.5" y="256.59">2. Native</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="20" x="121.5" y="270.21">0ms</text><!--MD5=[121bd87e4f69de73742c5c8953f904e4]
+entity R3--><rect fill="#E8F6F3" filter="url(#fveiuf9uvpg73)" height="47.24" style="stroke: #000000; stroke-width: 1.5;" width="53" x="117" y="343.14"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="33" x="127" y="363.83">3. PGO</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="32" x="127" y="377.45">200ms</text><!--MD5=[3809cca91db6f35204c0218d844b39e5]
+entity R4--><rect fill="#E8F6F3" filter="url(#fveiuf9uvpg73)" height="47.24" style="stroke: #000000; stroke-width: 1.5;" width="71" x="108" y="450.38"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="51" x="118" y="471.07">4. Request</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="32" x="118" y="484.69">300ms</text><!--MD5=[8dccf5969f931ce8c3d632029701c941]
+link S to S1--><path d="M41.5,69.14 C41.5,84.63 41.5,105.16 41.5,121.83 " fill="none" id="S-&gt;S1" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="41.5,126.72,45.5257,117.7315,41.5143,121.72,37.5257,117.7086,41.5,126.72" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[15cb110786dd224ca6a510a3d2a24e20]
+link S1 to S2--><path d="M41.5,176.38 C41.5,191.87 41.5,212.4 41.5,229.07 " fill="none" id="S1-&gt;S2" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="41.5,233.96,45.5257,224.9715,41.5143,228.96,37.5257,224.9486,41.5,233.96" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[8eac89d31ced3c9003fbd6a8a005c745]
+link S2 to S3--><path d="M41.5,283.62 C41.5,299.11 41.5,319.64 41.5,336.31 " fill="none" id="S2-&gt;S3" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="41.5,341.2,45.5257,332.2115,41.5143,336.2,37.5257,332.1886,41.5,341.2" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[cb76dc8edc434469b8926c8ea7eb1336]
+link R to R1--><path d="M143.5,69.14 C143.5,84.63 143.5,105.16 143.5,121.83 " fill="none" id="R-&gt;R1" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="143.5,126.72,147.5257,117.7315,143.5143,121.72,139.5257,117.7086,143.5,126.72" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[b7be0192252c14f6eacc4f5d1427df6a]
+link R1 to R2--><path d="M143.5,176.38 C143.5,191.87 143.5,212.4 143.5,229.07 " fill="none" id="R1-&gt;R2" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="143.5,233.96,147.5257,224.9715,143.5143,228.96,139.5257,224.9486,143.5,233.96" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[0a979f1191cbd54c72ccea301cc05d9b]
+link R2 to R3--><path d="M143.5,283.62 C143.5,299.11 143.5,319.64 143.5,336.31 " fill="none" id="R2-&gt;R3" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="143.5,341.2,147.5257,332.2115,143.5143,336.2,139.5257,332.1886,143.5,341.2" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[f8d6d380c8926d5df048afe3aee5985f]
+link R3 to R4--><path d="M143.5,390.86 C143.5,406.35 143.5,426.88 143.5,443.55 " fill="none" id="R3-&gt;R4" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="143.5,448.44,147.5,439.44,143.5,443.44,139.5,439.44,143.5,448.44" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[3d0dcf47c63791dc1f20bbe386ba3d4d]
+@startuml
+title Cold Start Breakdown
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+
+rectangle "Standard\n2100ms" as S #FADBD8
+rectangle "R2R + PGO\n800ms" as R #E8F6F3
+
+rectangle "1. Load\n300ms" as S1 #FADBD8
+rectangle "2. JIT\n1200ms" as S2 #FADBD8
+rectangle "3. Request\n600ms" as S3 #FADBD8
+
+rectangle "1. Load\n300ms" as R1 #E8F6F3
+rectangle "2. Native\n0ms" as R2 #E8F6F3
+rectangle "3. PGO\n200ms" as R3 #E8F6F3
+rectangle "4. Request\n300ms" as R4 #E8F6F3
+
+S - -> S1
+S1 - -> S2
+S2 - -> S3
+
+R - -> R1
+R1 - -> R2
+R2 - -> R3
+R3 - -> R4
+
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 17:22:07 GMT+07:00 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 25.0.3+9-LTS
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

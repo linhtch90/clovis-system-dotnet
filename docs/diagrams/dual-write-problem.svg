@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="371px" preserveAspectRatio="none" style="width:332px;height:371px;" version="1.1" viewBox="0 0 332 371" width="332px" zoomAndPan="magnify"><defs><filter height="300%" id="f9xtpri40pgyc" width="300%" x="-1" y="-1"><feGaussianBlur result="blurOut" stdDeviation="2.0"/><feColorMatrix in="blurOut" result="blurOut2" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .4 0"/><feOffset dx="4.0" dy="4.0" in="blurOut2" result="blurOut3"/><feBlend in="SourceGraphic" in2="blurOut3" mode="normal"/></filter></defs><g><text fill="#000000" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="195" x="72" y="11.7589">Dual-Write Problem — Failure Modes</text><!--MD5=[45c72f3854ac4ec3caa972277176fbc3]
+entity Step1--><rect fill="#FADBD8" filter="url(#f9xtpri40pgyc)" height="49.9638" style="stroke: #34495E; stroke-width: 1.5;" width="129" x="72" y="23.1419"/><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="104" x="82" y="44.9008">1. db.SaveChanges()</text><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="109" x="82" y="59.8827">→ PostgreSQL (ACID)</text><!--MD5=[e9a3c35b047cbe867c1faed3aad0fa07]
+entity Step2--><rect fill="#FADBD8" filter="url(#f9xtpri40pgyc)" height="49.9638" style="stroke: #34495E; stroke-width: 1.5;" width="113" x="11" y="156.6019"/><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="93" x="21" y="178.3608">2. kafka.Produce()</text><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="79" x="21" y="193.3427">→ Kafka (Event)</text><!--MD5=[d5b4b71d2e5403d5aec3066a883c581e]
+entity Fail1--><rect fill="#FADBD8" filter="url(#f9xtpri40pgyc)" height="64.9457" style="stroke: #34495E; stroke-width: 1.5;" width="95" x="177" y="149.1119"/><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="64" x="187" y="170.8708">DB succeeds</text><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="53" x="187" y="185.8527">Kafka fails</text><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="75" x="187" y="200.8346">→ EVENT LOST</text><!--MD5=[eab6814a35eadabbc7576ab4d3df766c]
+entity Fail2--><rect fill="#FADBD8" filter="url(#f9xtpri40pgyc)" height="64.9457" style="stroke: #34495E; stroke-width: 1.5;" width="105" x="6" y="292.5419"/><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="39" x="16" y="314.3008">DB fails</text><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="78" x="16" y="329.2827">Kafka succeeds</text><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="85" x="16" y="344.2646">→ GHOST EVENT</text><path d="M146.5,290.0519 L146.5,359.9794 A0,0 0 0 0 146.5,359.9794 L320.5,359.9794 A0,0 0 0 0 320.5,359.9794 L320.5,300.0519 L310.5,290.0519 L235.31,290.0519 L226.52,214.3219 L227.31,290.0519 L146.5,290.0519 A0,0 0 0 0 146.5,290.0519 " fill="#FBFB77" filter="url(#f9xtpri40pgyc)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M310.5,290.0519 L310.5,300.0519 L320.5,300.0519 L310.5,290.0519 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="130" x="152.5" y="306.8108">Two separate operations</text><text fill="#000000" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="153" x="152.5" y="321.7927">have no atomicity guarantee.</text><text fill="#000000" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="110" x="152.5" y="336.7746">Either system can fail</text><text fill="#000000" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="79" x="152.5" y="351.7565">independently.</text><!--MD5=[69a50011a1722e883e164c4bc60795bb]
+link Step1 to Step2--><path d="M123.68,73.5419 C112.26,95.3119 95.5,127.2419 83.26,150.5619 " fill="none" id="Step1-&gt;Step2" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="80.95,154.9519,88.6871,148.8578,83.2829,150.5295,81.6112,145.1253,80.95,154.9519" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[e8c225fce06a7d56d0320ba5807320bb]
+link Step1 to Fail1--><path d="M152.85,73.5419 C166.01,93.2019 184.72,121.1519 199.72,143.5619 " fill="none" id="Step1-&gt;Fail1" style="stroke: #A80036; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;"/><polygon fill="#A80036" points="202.41,147.5819,200.7228,137.8786,199.6266,143.4282,194.077,142.332,202.41,147.5819" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="36" x="184.14" y="115.8708">Failure</text><!--MD5=[433e0ee8ee2060c52e4751bdfdbdc763]
+link Step2 to Fail2--><path d="M65.95,206.8919 C64.57,228.5919 62.53,260.7219 60.93,285.8519 " fill="none" id="Step2-&gt;Fail2" style="stroke: #A80036; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;"/><polygon fill="#A80036" points="60.63,290.5619,65.1883,281.8314,60.9446,285.5718,57.2041,281.3281,60.63,290.5619" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="36" x="64.54" y="256.8108">Failure</text><!--MD5=[c39570ab69261e73262d9415b5a919a4]
+@startuml
+title Dual-Write Problem — Failure Modes
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam rectangle {
+    BackgroundColor #ECF0F1
+    BorderColor #34495E
+    FontColor #2C3E50
+}
+
+rectangle Step1 as "1. db.SaveChanges()\n→ PostgreSQL (ACID)" #FADBD8
+rectangle Step2 as "2. kafka.Produce()\n→ Kafka (Event)" #FADBD8
+
+rectangle Fail1 as "DB succeeds\nKafka fails\n→ EVENT LOST" #FADBD8
+rectangle Fail2 as "DB fails\nKafka succeeds\n→ GHOST EVENT" #FADBD8
+
+Step1 - -> Step2
+Step1 ..> Fail1 : Failure
+Step2 ..> Fail2 : Failure
+
+note bottom of Fail1
+  Two separate operations
+  have no atomicity guarantee.
+  Either system can fail
+  independently.
+end note
+
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 17:22:07 GMT+07:00 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 25.0.3+9-LTS
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

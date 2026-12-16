@@ -20,33 +20,16 @@ Achieve RPO=0 (zero data loss) and RTO<15min with outbox replay, settlement re-r
 
 ## RPO=0: Transactional Outbox as Source of Truth
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    RPO=0 ARCHITECTURE                            │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                  │
-│  1. Client Request                                               │
-│         │                                                        │
-│         ▼                                                        │
-│  2. Single DB Transaction                                        │
-│     ├── UPDATE account_balances                                  │
-│     ├── INSERT ledger_entries                                    │
-│     └── INSERT outbox_events  ← EVENT STAGED HERE (RPO=0)       │
-│         │                                                        │
-│         ▼                                                        │
-│  3. Outbox Relay (Async, At-Least-Once)                         │
-│     └── Kafka (acks=all, min.insync.replicas=2)                 │
-│         │                                                        │
-│         ▼                                                        │
-│  4. Consumer Processing                                          │
-│     ├── ClickHouse (Analytics)                                   │
-│     ├── ScyllaDB (Telemetry)                                     │
-│     └── Redis Invalidation                                       │
-│                                                                  │
-│  KEY INSIGHT: Outbox table = Source of Truth for DR             │
-│  If Kafka/ClickHouse/ScyllaDB fail → Replay from Outbox         │
-└─────────────────────────────────────────────────────────────────┘
-```
+![RPO=0 Architecture — Transactional Outbox as Source of Truth](../../diagrams/rpo-zero-architecture.svg)
+
+The transactional outbox table serves as the source of truth for disaster recovery:
+
+1. **Client Request** — Incoming transaction enters the system
+2. **Single DB Transaction** — Business data and outbox event staged atomically (`INSERT outbox_events` ← RPO=0 guarantee)
+3. **Outbox Relay** — Async, at-least-once publishing to Kafka (`acks=all`, `min.insync.replicas=2`)
+4. **Consumer Processing** — ClickHouse (analytics), ScyllaDB (telemetry), Redis (invalidation)
+
+**Key Insight:** Outbox table = Source of Truth for DR. If Kafka, ClickHouse, or ScyllaDB fail → Replay from Outbox.
 
 ## Outbox Replay for Recovery
 

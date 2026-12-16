@@ -1,0 +1,61 @@
+@startuml
+title Service Dependency Graph
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam rectangle {
+    BackgroundColor #ECF0F1
+    BorderColor #34495E
+    FontColor #2C3E50
+}
+
+rectangle EdgeGateway as "Edge Gateway\n:8080" #E8F8E8
+rectangle Ingestion as "Ingestion\n:8081" #E8F8E8
+rectangle RiskEngine as "Risk Engine\n:8082" #E8F8E8
+rectangle Ledger as "Ledger\n:8083" #E8F8E8
+rectangle StreamProc as "Stream Processor\n:8084" #E8F8E8
+rectangle QuerySvc as "Query Service\n:8085" #E8F8E8
+rectangle BatchProc as "Batch Processor\n:8086" #E8F8E8
+
+database Postgres as "PostgreSQL" #FEF9E7
+database Redis as "Redis" #EBF5FB
+queue Kafka as "Kafka" #FADBD8
+database ClickHouse as "ClickHouse" #FEF9E7
+database ScyllaDB as "ScyllaDB" #FEF9E7
+
+EdgeGateway --> Ingestion
+Ingestion --> RiskEngine
+Ingestion --> Ledger
+RiskEngine --> Redis
+Ledger --> Postgres
+Ledger --> Redis
+Ledger --> Kafka
+Ingestion --> Redis
+Kafka --> StreamProc
+StreamProc --> ClickHouse
+StreamProc --> ScyllaDB
+StreamProc --> Redis
+QuerySvc --> ClickHouse
+QuerySvc --> ScyllaDB
+QuerySvc --> Redis
+BatchProc --> Postgres
+BatchProc --> Kafka
+
+note right of EdgeGateway
+  Entry point. Rate limit,
+  auth, YARP routing.
+end note
+
+note right of Ingestion
+  Orchestration. Idempotency
+  barrier. Fans out to Risk
+  and Ledger.
+end note
+
+note right of Ledger
+  System of record. ACID
+  transactions. Outbox
+  event staging.
+end note
+
+@enduml

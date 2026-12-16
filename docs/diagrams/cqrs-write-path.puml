@@ -1,0 +1,39 @@
+@startuml
+title CQRS Write Path — Polyglot Persistence
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam rectangle {
+    BackgroundColor #ECF0F1
+    BorderColor #34495E
+    FontColor #2C3E50
+}
+
+rectangle LedgerSvc as "LedgerService\n(PostgreSQL - ACID)" #E8F8E8
+
+rectangle Step1 as "UPDATE account_balances\n(optimistic lock)" #EBF5FB
+rectangle Step2 as "INSERT ledger_entries\n(immutable)" #EBF5FB
+rectangle Step3 as "INSERT outbox_events\n(ValidatedTransactionEvent)" #EBF5FB
+
+rectangle Relay as "Outbox Relay\n(MassTransit)" #EAF2F8
+queue Kafka as "Kafka:\nclovis.transactions.validated" #FADBD8
+
+rectangle ClickHouse as "ClickHouse\n(OLAP Analytics)" #EBF5FB
+rectangle ScyllaDB as "ScyllaDB\n(Time-Series)" #EBF5FB
+
+LedgerSvc --> Step1
+LedgerSvc --> Step2
+LedgerSvc --> Step3
+Step3 --> Relay
+Relay --> Kafka
+Kafka --> ClickHouse
+Kafka --> ScyllaDB
+
+note right of LedgerSvc
+  Single source of truth:
+  PostgreSQL ACID ledger
+  All writes happen in
+  one transaction
+end note
+
+@enduml

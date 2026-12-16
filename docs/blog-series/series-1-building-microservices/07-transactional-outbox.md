@@ -19,17 +19,7 @@ Eliminate dual-write risk with EF Core transactional outbox + MassTransit: event
 
 When a service needs to update its database **and** publish an event to a message broker, there are two systems that must agree. Doing them as two separate operations creates a **dual-write** problem:
 
-```
-Dual-Write Pattern (WRONG):
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│   Ledger    │     │   Outbox    │     │    Kafka    │
-│   (DB)      │────▶│   (skip)    │────▶│   (Event)   │
-└─────────────┘     └─────────────┘     └─────────────┘
-       │                   │                   │
-       │         NO ATOMICITY              │
-       ▼                   ▼                   ▼
-    COMMIT           (nothing)            PUBLISH
-```
+![Dual-Write Problem — Failure Modes](../../diagrams/dual-write-problem.svg)
 
 **Failure modes:**
 
@@ -51,27 +41,9 @@ The transactional outbox pattern stages events in the **same database transactio
 
 ```
 Single Transaction (ACID):
-┌─────────────────────────────────────────────────────────────┐
-│  BEGIN TRANSACTION                                          │
-│  UPDATE accounts SET balance = ... WHERE id = @id           │
-│  INSERT INTO ledger_entries (account_id, amount, ...)       │
-│  INSERT INTO outbox_events (event_type, payload, ...)       │
-│  COMMIT                                                     │
-└─────────────────────────────────────────────────────────────┘
-                            │
-                            ▼
-               ┌────────────────────────┐
-               │   Outbox Relay Worker  │
-               │   (Background Process) │
-               └───────────┬────────────┘
-                           │
-             ┌─────────────┴─────────────┐
-             ▼                           ▼
-        ┌─────────┐                ┌─────────┐
-        │  Kafka  │                │ Dead    │
-        │ (acks=all)               │ Letter  │
-        └─────────┘                └─────────┘
-```
+The transactional outbox pattern stages events in the **same database transaction** as business data:
+
+![Transactional Outbox Flow](../../diagrams/transactional-outbox.svg)
 
 **Why this works:** The outbox event is part of the same transaction as the business data. If the transaction commits, both the ledger entry and the outbox event are durable. If it rolls back, neither exists. There is never a state where the ledger changed but the event wasn't staged.
 

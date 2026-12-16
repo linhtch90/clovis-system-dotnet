@@ -34,6 +34,9 @@ public sealed class TransactionsController : ControllerBase
 ```
 
 ### Correlation Middleware
+
+![Correlation Context Flow — AsyncLocal Request Context](../../diagrams/correlation-context-flow.svg)
+
 ```csharp
 public sealed class CorrelationMiddleware
 {
@@ -47,6 +50,8 @@ public sealed class CorrelationMiddleware
     }
 }
 ```
+
+**Why `AsyncLocal<T>` instead of `HttpContext`?** — Works in background jobs, batch processors, console apps where no `HttpContext` exists.
 
 ### RFC 9457 ProblemDetails
 ```csharp

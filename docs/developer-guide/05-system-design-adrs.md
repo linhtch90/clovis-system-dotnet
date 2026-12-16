@@ -1,5 +1,11 @@
 # 05 — System Design & ADRs
 
+## Service Dependency Graph
+
+Understand how all services, data stores, and queues interact:
+
+![Service Dependency Graph](../../diagrams/service-dependency-graph.svg)
+
 ## Architectural Decision Records (ADRs)
 
 All significant decisions are documented as ADRs in `docs/adr/`:
@@ -15,16 +21,21 @@ All significant decisions are documented as ADRs in `docs/adr/`:
 ## System Design Principles
 
 ### 1. Bounded Contexts
+
 Each service owns its data and exposes contracts:
-- **Gateway**: Edge concerns (rate limit, routing)
-- **Ingestion**: Orchestration, idempotency
-- **Risk**: Pure evaluation logic
-- **Ledger**: System of record (ACID)
-- **Stream**: Event processing, polyglot sinks
-- **Query**: Read models (CQRS)
-- **Batch**: Partitioned, scheduled work
+
+| Service | Boundary | Key Responsibilities |
+|---------|----------|---------------------|
+| **Edge Gateway** | Edge concerns | Rate limit, auth, YARP routing |
+| **Ingestion** | Orchestration, idempotency | Idempotency barrier, fans out to Risk & Ledger |
+| **Risk** | Pure evaluation logic | Parallel risk checks with deadline |
+| **Ledger** | System of record (ACID) | Double-entry bookkeeping, optimistic locking |
+| **Stream** | Event processing, polyglot sinks | Kafka consumer, ClickHouse/ScyllaDB/Redis sinks |
+| **Query** | Read models (CQRS) | OLAP queries, telemetry, near-cache |
+| **Batch** | Partitioned, scheduled work | EOD settlement, partition processing |
 
 ### 2. Data Consistency Model
+
 | Operation | Consistency | Mechanism |
 |-----------|-------------|-----------|
 | Checkout | Strong (ACID) | PostgreSQL transaction + optimistic lock |
@@ -50,9 +61,9 @@ Each service owns its data and exposes contracts:
 - Target: 20K RPS, 15ms P99 → `Concurrency = 20,000 × 0.015 = 300`
 - Provision: 500 concurrent connections (headroom)
 
-**Universal Scalability Law**: `C(N) = N / (1 + σ(N-1) + κN(N-1))`
+**Universal Scalability Law**: `C(N) = N / (1 + σ(N−1) + κN(N−1))`
 - `σ` (contention) ≈ 0.1, `κ` (coherency) ≈ 0.01
-- Peak throughput at `N* = √((1-σ)/κ) ≈ 9.5` → scale horizontally beyond 10 pods
+- Peak throughput at `N* = √((1−σ)/κ) ≈ 9.5` → scale horizontally beyond 10 pods
 
 ### 5. Observability Strategy
 

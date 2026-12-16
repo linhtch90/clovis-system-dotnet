@@ -19,25 +19,14 @@ Implement CQRS with polyglot persistence: PostgreSQL for ACID ledger, ClickHouse
 
 ## Write Path — Single Source of Truth
 
-```
-LedgerService (PostgreSQL)
-    │
-    ├─▶ UPDATE account_balances (optimistic lock)
-    ├─▶ INSERT ledger_entries (immutable)
-    └─▶ INSERT outbox_events (ValidatedTransactionEvent)
-            │
-            ▼
-    Outbox Relay (MassTransit)
-            │
-            ▼
-    Kafka: clovis.transactions.validated
-            │
-     ┌──────┴──────┐
-     ▼             ▼
-┌─────────┐   ┌─────────┐
-│ClickHouse│   │ScyllaDB │
-│(OLAP)    │   │(Time-sr)│
-└─────────┘   └─────────┘
+![CQRS Write Path — Polyglot Persistence](../../diagrams/cqrs-write-path.svg)
+
+All writes happen in a single ACID transaction on PostgreSQL:
+1. `UPDATE account_balances` — optimistic lock
+2. `INSERT ledger_entries` — immutable double-entry
+3. `INSERT outbox_events` — staged event for downstream sync
+
+The outbox event is then published to Kafka via the Outbox Relay (MassTransit), which fans out to ClickHouse (OLAP) and ScyllaDB (time-series).
 ```
 
 ## ClickHouse — OLAP Analytics

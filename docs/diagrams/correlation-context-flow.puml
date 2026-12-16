@@ -1,0 +1,32 @@
+@startuml
+title Correlation Context Flow — AsyncLocal Request Context
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam rectangle {
+    BackgroundColor #ECF0F1
+    BorderColor #34495E
+    FontColor #2C3E50
+}
+
+rectangle Client as "HTTP Request" #E8F4FD
+rectangle Middleware as "CorrelationMiddleware" #E8F8E8
+rectangle Holder as "RequestContextHolder.Set()\nAsyncLocal<RequestContext>" #E8F8E8
+
+rectangle RiskEngine as "RiskEngine\n(reads Current)" #EAF2F8
+rectangle LedgerService as "LedgerService\n(reads Current)" #EAF2F8
+rectangle OutboxPublisher as "OutboxPublisher\n(reads Current)" #EAF2F8
+
+Client --> Middleware
+Middleware --> Holder
+Holder --> RiskEngine
+Holder --> LedgerService
+Holder --> OutboxPublisher
+
+note right of Holder
+  Works in background jobs,
+  batch processors, console apps
+  where no HttpContext exists.
+end note
+
+@enduml

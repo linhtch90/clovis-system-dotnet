@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="619px" preserveAspectRatio="none" style="width:548px;height:619px;" version="1.1" viewBox="0 0 548 619" width="548px" zoomAndPan="magnify"><defs><filter height="300%" id="fq0jb0n4x298b" width="300%" x="-1" y="-1"><feGaussianBlur result="blurOut" stdDeviation="2.0"/><feColorMatrix in="blurOut" result="blurOut2" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .4 0"/><feOffset dx="4.0" dy="4.0" in="blurOut2" result="blurOut3"/><feBlend in="SourceGraphic" in2="blurOut3" mode="normal"/></filter></defs><g><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="128" x="214" y="10.69">Service Dependency Graph</text><!--MD5=[b1e52c5c2496034ffb37292ddcf79be8]
+entity EdgeGateway--><rect fill="#E8F8E8" filter="url(#fq0jb0n4x298b)" height="47.24" style="stroke: #34495E; stroke-width: 1.5;" width="89" x="90" y="21.56"/><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="69" x="100" y="42.25">Edge Gateway</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="27" x="100" y="55.87">:8080</text><!--MD5=[ae7076b9f32c34d4ddc3e56ff44d3bce]
+entity Ingestion--><rect fill="#E8F8E8" filter="url(#fq0jb0n4x298b)" height="47.24" style="stroke: #34495E; stroke-width: 1.5;" width="65" x="102" y="130.61"/><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="45" x="112" y="151.3">Ingestion</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="27" x="112" y="164.92">:8081</text><!--MD5=[ae8da88a94b5ae5aad056c3b07522db3]
+entity RiskEngine--><rect fill="#E8F8E8" filter="url(#fq0jb0n4x298b)" height="47.24" style="stroke: #34495E; stroke-width: 1.5;" width="75" x="6" y="350.52"/><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="55" x="16" y="371.21">Risk Engine</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="27" x="16" y="384.83">:8082</text><!--MD5=[75c5b6bcfaa400662a1972abe6c42940]
+entity Ledger--><rect fill="#E8F8E8" filter="url(#fq0jb0n4x298b)" height="47.24" style="stroke: #34495E; stroke-width: 1.5;" width="53" x="187" y="241.47"/><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="33" x="197" y="262.16">Ledger</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="27" x="197" y="275.78">:8083</text><!--MD5=[50f11fd9eba802a9eae3406f8a3f333b]
+entity StreamProc--><rect fill="#E8F8E8" filter="url(#fq0jb0n4x298b)" height="47.24" style="stroke: #34495E; stroke-width: 1.5;" width="104" x="379.5" y="457.76"/><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="84" x="389.5" y="478.45">Stream Processor</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="27" x="389.5" y="492.07">:8084</text><!--MD5=[663927d6922a1c332aa491a6573827ea]
+entity QuerySvc--><rect fill="#E8F8E8" filter="url(#fq0jb0n4x298b)" height="47.24" style="stroke: #34495E; stroke-width: 1.5;" width="86" x="258.5" y="457.76"/><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="66" x="268.5" y="478.45">Query Service</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="27" x="268.5" y="492.07">:8085</text><!--MD5=[b168d8d14e052c5665c99d93d548f2e2]
+entity BatchProc--><rect fill="#E8F8E8" filter="url(#fq0jb0n4x298b)" height="47.24" style="stroke: #34495E; stroke-width: 1.5;" width="98" x="439.5" y="241.47"/><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="78" x="449.5" y="262.16">Batch Processor</text><text fill="#2C3E50" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="27" x="449.5" y="275.78">:8086</text><!--MD5=[7fbd20eab0f047d95d8cf961cd333b40]
+entity Postgres--><path d="M451,362.83 C451,352.83 488.5,352.83 488.5,352.83 C488.5,352.83 526,352.83 526,362.83 L526,385.45 C526,395.45 488.5,395.45 488.5,395.45 C488.5,395.45 451,395.45 451,385.45 L451,362.83 " fill="#FEF9E7" filter="url(#fq0jb0n4x298b)" style="stroke: #000000; stroke-width: 1.5;"/><path d="M451,362.83 C451,372.83 488.5,372.83 488.5,372.83 C488.5,372.83 526,372.83 526,362.83 " fill="none" style="stroke: #000000; stroke-width: 1.5;"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="55" x="461" y="387.52">PostgreSQL</text><!--MD5=[f96d690baea4a0823d36c98ba0c3a2b4]
+entity Redis--><path d="M182.5,575 C182.5,565 205.5,565 205.5,565 C205.5,565 228.5,565 228.5,575 L228.5,597.62 C228.5,607.62 205.5,607.62 205.5,607.62 C205.5,607.62 182.5,607.62 182.5,597.62 L182.5,575 " fill="#EBF5FB" filter="url(#fq0jb0n4x298b)" style="stroke: #000000; stroke-width: 1.5;"/><path d="M182.5,575 C182.5,585 205.5,585 205.5,585 C205.5,585 228.5,585 228.5,575 " fill="none" style="stroke: #000000; stroke-width: 1.5;"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="26" x="192.5" y="599.69">Redis</text><!--MD5=[59ceac3e1bb6f0ece56988f2042cffc2]
+entity Kafka--><path d="M374.5,362.33 L410.5,362.33 C415.5,362.33 415.5,374.14 415.5,374.14 C415.5,374.14 415.5,385.95 410.5,385.95 L374.5,385.95 C369.5,385.95 369.5,374.14 369.5,374.14 C369.5,374.14 369.5,362.33 374.5,362.33 " fill="#FADBD8" filter="url(#fq0jb0n4x298b)" style="stroke: #A80036; stroke-width: 1.5;"/><path d="M410.5,362.33 C405.5,362.33 405.5,374.14 405.5,374.14 C405.5,385.95 410.5,385.95 410.5,385.95 " fill="none" style="stroke: #A80036; stroke-width: 1.5;"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="26" x="374.5" y="378.02">Kafka</text><!--MD5=[5bacf64ed5ac19b44e4163f6243aa02a]
+entity ClickHouse--><path d="M387.5,575 C387.5,565 423.5,565 423.5,565 C423.5,565 459.5,565 459.5,575 L459.5,597.62 C459.5,607.62 423.5,607.62 423.5,607.62 C423.5,607.62 387.5,607.62 387.5,597.62 L387.5,575 " fill="#FEF9E7" filter="url(#fq0jb0n4x298b)" style="stroke: #000000; stroke-width: 1.5;"/><path d="M387.5,575 C387.5,585 423.5,585 423.5,585 C423.5,585 459.5,585 459.5,575 " fill="none" style="stroke: #000000; stroke-width: 1.5;"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="52" x="397.5" y="599.69">ClickHouse</text><!--MD5=[f1997f437b99c7b766875df32d3d3c28]
+entity ScyllaDB--><path d="M278,575 C278,565 308.5,565 308.5,565 C308.5,565 339,565 339,575 L339,597.62 C339,607.62 308.5,607.62 308.5,607.62 C308.5,607.62 278,607.62 278,597.62 L278,575 " fill="#FEF9E7" filter="url(#fq0jb0n4x298b)" style="stroke: #000000; stroke-width: 1.5;"/><path d="M278,575 C278,585 308.5,585 308.5,585 C308.5,585 339,585 339,575 " fill="none" style="stroke: #000000; stroke-width: 1.5;"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="41" x="288" y="599.69">ScyllaDB</text><path d="M214.5,26.56 L214.5,41.18 L179.25,45.18 L214.5,49.18 L214.5,63.8 A0,0 0 0 0 214.5,63.8 L344.5,63.8 A0,0 0 0 0 344.5,63.8 L344.5,36.56 L334.5,26.56 L214.5,26.56 A0,0 0 0 0 214.5,26.56 " fill="#FBFB77" filter="url(#fq0jb0n4x298b)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M334.5,26.56 L334.5,36.56 L344.5,36.56 L334.5,26.56 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="109" x="220.5" y="42.25">Entry point. Rate limit,</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="93" x="220.5" y="55.87">auth, YARP routing.</text><path d="M202.5,128.8 L202.5,150.23 L167.29,154.23 L202.5,158.23 L202.5,179.6599 A0,0 0 0 0 202.5,179.6599 L358.5,179.6599 A0,0 0 0 0 358.5,179.6599 L358.5,138.8 L348.5,128.8 L202.5,128.8 A0,0 0 0 0 202.5,128.8 " fill="#FBFB77" filter="url(#fq0jb0n4x298b)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M348.5,128.8 L348.5,138.8 L358.5,138.8 L348.5,128.8 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="135" x="208.5" y="144.49">Orchestration. Idempotency</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="115" x="208.5" y="158.11">barrier. Fans out to Risk</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="57" x="208.5" y="171.73">and Ledger.</text><path d="M275,239.66 L275,261.09 L240.08,265.09 L275,269.09 L275,290.5199 A0,0 0 0 0 275,290.5199 L404,290.5199 A0,0 0 0 0 404,290.5199 L404,249.66 L394,239.66 L275,239.66 A0,0 0 0 0 275,239.66 " fill="#FBFB77" filter="url(#fq0jb0n4x298b)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M394,239.66 L394,249.66 L404,249.66 L394,239.66 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="108" x="281" y="255.35">System of record. ACID</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="101" x="281" y="268.97">transactions. Outbox</text><text fill="#000000" font-family="Arial" font-size="10" lengthAdjust="spacingAndGlyphs" textLength="69" x="281" y="282.59">event staging.</text><!--MD5=[1dc884aa8cec65316748067fd8671de2]
+link EdgeGateway to Ingestion--><path d="M134.5,69.15 C134.5,85.23 134.5,106.86 134.5,124.15 " fill="none" id="EdgeGateway-&gt;Ingestion" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="134.5,128.79,138.5,119.79,134.5,123.79,130.5,119.79,134.5,128.79" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[67f5062f09970ccf97999f2b64c45de7]
+link Ingestion to RiskEngine--><path d="M124.93,178.14 C108.24,218.11 73.83,300.5 55.55,344.3 " fill="none" id="Ingestion-&gt;RiskEngine" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="53.66,348.82,60.8213,342.0586,55.5881,344.2067,53.44,338.9736,53.66,348.82" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[519e3a9b6aa17a27f64d8526d69abda3]
+link Ingestion to Ledger--><path d="M151.25,178.32 C163.51,195.2 180.19,218.19 193.2,236.12 " fill="none" id="Ingestion-&gt;Ledger" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="195.88,239.81,193.8396,230.1748,192.9468,235.7607,187.3609,234.8679,195.88,239.81" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[f76e52ffd020fc9be88baf28d9d25410]
+link RiskEngine to Redis--><path d="M51.55,397.9 C61.92,425.19 81.83,471.45 108.5,505 C128.07,529.61 156.26,551.92 177.21,566.74 " fill="none" id="RiskEngine-&gt;Redis" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="181.13,569.48,176.0527,561.0407,177.0345,566.6117,171.4635,567.5935,181.13,569.48" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[6202dcac2675b7d99d9a7000a4e0f777]
+link Ledger to Postgres--><path d="M240.1,281.85 C245.75,284.92 251.75,287.97 257.5,290.52 C333.04,324.04 356.14,321.46 433.5,350.52 C437.18,351.9 440.98,353.37 444.78,354.88 " fill="none" id="Ledger-&gt;Postgres" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="449.34,356.7,442.4693,349.6436,444.6976,354.843,439.4981,357.0714,449.34,356.7" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[0561e4e78438a71f5bfba8bfd5b20351]
+link Ledger to Redis--><path d="M212.92,289.05 C211.48,346.57 207.72,496.63 206.18,558.28 " fill="none" id="Ledger-&gt;Redis" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="206.06,563.14,210.29,554.2458,206.1885,558.1416,202.2927,554.0401,206.06,563.14" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[e39c5f08f1f2e5e8d22486c6b4832a6f]
+link Ledger to Kafka--><path d="M240.3,282.12 C274.96,302.85 334.85,338.66 368.23,358.63 " fill="none" id="Ledger-&gt;Kafka" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="372.45,361.15,366.7787,353.0979,368.1588,358.5838,362.6728,359.9638,372.45,361.15" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[c3ae99f90a366be310c9b6bdcb0f5c1d]
+link Ingestion to Redis--><path d="M138.27,178.05 C150.34,251.19 188.04,479.57 201.04,558.31 " fill="none" id="Ingestion-&gt;Redis" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="201.83,563.09,204.3094,553.5583,201.015,558.1569,196.4164,554.8624,201.83,563.09" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[af211533d1e2220a4c78c56b02e9e84b]
+link Kafka to StreamProc--><path d="M396.67,386.4 C402.39,401.82 412.84,430.02 420.8,451.52 " fill="none" id="Kafka-&gt;StreamProc" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="422.45,455.97,423.0615,446.1401,420.7069,451.2837,415.5634,448.9291,422.45,455.97" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[db9a573990de48161c8fce183162088c]
+link StreamProc to ClickHouse--><path d="M429.7,505.48 C428.48,521.18 426.87,542 425.59,558.44 " fill="none" id="StreamProc-&gt;ClickHouse" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="425.22,563.22,429.9023,554.5553,425.6057,558.2349,421.9261,553.9383,425.22,563.22" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[8d4ae9c15f35500dcf4ddb8fe1be004d]
+link StreamProc to ScyllaDB--><path d="M403.9,505.48 C384.31,521.87 358.05,543.85 338.04,560.59 " fill="none" id="StreamProc-&gt;ScyllaDB" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="334.25,563.76,343.7208,561.0573,338.0864,560.5534,338.5903,554.9191,334.25,563.76" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[06a55cca74ffd856ef924ddfa3ee7b9e]
+link StreamProc to Redis--><path d="M380.78,505.48 C335.69,526.02 271.36,555.31 234.48,572.11 " fill="none" id="StreamProc-&gt;Redis" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="230.18,574.07,240.0283,573.9617,234.7264,571.9892,236.699,566.6874,230.18,574.07" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[9af556e2f4a93961de5f841458df4fcf]
+link QuerySvc to ClickHouse--><path d="M328.88,505.48 C348.31,521.87 374.36,543.85 394.2,560.59 " fill="none" id="QuerySvc-&gt;ClickHouse" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="397.95,563.75,393.6484,554.8902,394.1277,560.5267,388.4911,561.0059,397.95,563.75" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[e01884aa02d17820b103920a06bceee2]
+link QuerySvc to ScyllaDB--><path d="M303.07,505.48 C304.14,521.18 305.55,542 306.67,558.44 " fill="none" id="QuerySvc-&gt;ScyllaDB" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="307,563.22,310.3731,553.9668,306.657,558.2318,302.392,554.5156,307,563.22" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[882801c0af33d6300127834993b5a2ac]
+link QuerySvc to Redis--><path d="M279.96,505.48 C264.8,521.73 244.52,543.48 228.95,560.17 " fill="none" id="QuerySvc-&gt;Redis" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="225.73,563.62,234.7956,559.771,229.1421,559.9652,228.9479,554.3117,225.73,563.62" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[d1c078aa607a24ce51bed6e80a468f8b]
+link BatchProc to Postgres--><path d="M488.5,289.05 C488.5,305.8 488.5,328.54 488.5,346.15 " fill="none" id="BatchProc-&gt;Postgres" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="488.5,350.87,492.5,341.87,488.5,345.87,484.5,341.87,488.5,350.87" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[6dac972f7edaa1d9c9e892ceeaeba966]
+link BatchProc to Kafka--><path d="M467.91,289.05 C449.47,309.61 422.94,339.2 406.75,357.25 " fill="none" id="BatchProc-&gt;Kafka" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="403.49,360.89,412.4676,356.8399,406.8198,357.16,406.4997,351.5123,403.49,360.89" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[81574ac84681f4db73750d90ebbef55f]
+@startuml
+title Service Dependency Graph
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam rectangle {
+    BackgroundColor #ECF0F1
+    BorderColor #34495E
+    FontColor #2C3E50
+}
+
+rectangle EdgeGateway as "Edge Gateway\n:8080" #E8F8E8
+rectangle Ingestion as "Ingestion\n:8081" #E8F8E8
+rectangle RiskEngine as "Risk Engine\n:8082" #E8F8E8
+rectangle Ledger as "Ledger\n:8083" #E8F8E8
+rectangle StreamProc as "Stream Processor\n:8084" #E8F8E8
+rectangle QuerySvc as "Query Service\n:8085" #E8F8E8
+rectangle BatchProc as "Batch Processor\n:8086" #E8F8E8
+
+database Postgres as "PostgreSQL" #FEF9E7
+database Redis as "Redis" #EBF5FB
+queue Kafka as "Kafka" #FADBD8
+database ClickHouse as "ClickHouse" #FEF9E7
+database ScyllaDB as "ScyllaDB" #FEF9E7
+
+EdgeGateway - -> Ingestion
+Ingestion - -> RiskEngine
+Ingestion - -> Ledger
+RiskEngine - -> Redis
+Ledger - -> Postgres
+Ledger - -> Redis
+Ledger - -> Kafka
+Ingestion - -> Redis
+Kafka - -> StreamProc
+StreamProc - -> ClickHouse
+StreamProc - -> ScyllaDB
+StreamProc - -> Redis
+QuerySvc - -> ClickHouse
+QuerySvc - -> ScyllaDB
+QuerySvc - -> Redis
+BatchProc - -> Postgres
+BatchProc - -> Kafka
+
+note right of EdgeGateway
+  Entry point. Rate limit,
+  auth, YARP routing.
+end note
+
+note right of Ingestion
+  Orchestration. Idempotency
+  barrier. Fans out to Risk
+  and Ledger.
+end note
+
+note right of Ledger
+  System of record. ACID
+  transactions. Outbox
+  event staging.
+end note
+
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 17:22:07 GMT+07:00 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 25.0.3+9-LTS
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

@@ -104,13 +104,10 @@ public static class RequestContextHolder
 ```
 
 **Flow:**
-```
-HTTP Request → CorrelationMiddleware → RequestContextHolder.Set()
-    │
-    ├─▶ RiskEngine (reads Current)
-    ├─▶ LedgerService (reads Current)
-    └─▶ OutboxPublisher (reads Current)
-```
+
+![Correlation Context Flow — AsyncLocal Request Context](../../diagrams/correlation-context-flow.svg)
+
+The `CorrelationMiddleware` extracts correlation headers from the HTTP request and stores them in `RequestContextHolder` via `AsyncLocal<RequestContext>`. All downstream services (RiskEngine, LedgerService, OutboxPublisher) read the current context from the holder.
 
 **Why not `HttpContext`?** — Works in background jobs, batch processors, console apps where no `HttpContext` exists.
 

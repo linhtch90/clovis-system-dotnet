@@ -170,19 +170,8 @@ wait
 // Tier 1: Optimized JIT (based on profiling data)
 
 // PGO Data Flow:
-/*
-┌─────────────────────────────────────────────────────────────┐
-│                    PGO PIPELINE                              │
-├─────────────────────────────────────────────────────────────┤
-│  1. Build with -p:TieredPGO=true                            │
-│       ↓                                                     │
-│  2. Training run (generates *.pgd files)                    │
-│       ↓                                                     │
-│  3. Publish with -p:OptimizePGO=true                        │
-│       ↓  Uses *.pgd for optimization decisions              │
-│  4. Native code with profile-guided optimizations           │
-└─────────────────────────────────────────────────────────────┘
-*/
+
+![PGO Pipeline — Profile-Guided Optimization](../../diagrams/pgo-pipeline.svg)
 
 // PGO Optimizations Applied:
 // - Inlining decisions based on call frequency
@@ -219,22 +208,7 @@ crossgen2 \
 
 ## Cold Start Breakdown
 
-```
-Standard .NET Startup (2100ms):
-┌─────────────────────────────────────────────────────────────┐
-│ 1. Assembly Load (CLR init)          │  300ms              │
-│ 2. JIT Compilation (Tier 0)          │  1200ms             │
-│ 3. First Request Processing          │  600ms              │
-└─────────────────────────────────────────────────────────────┘
-
-R2R + PGO Startup (800ms):
-┌─────────────────────────────────────────────────────────────┐
-│ 1. Assembly Load (CLR init)          │  300ms              │
-│ 2. Native Code Ready (R2R)           │  0ms (pre-compiled) │
-│ 3. PGO Optimizations Applied         │  200ms              │
-│ 4. First Request Processing          │  300ms              │
-└─────────────────────────────────────────────────────────────┘
-```
+![Cold Start Breakdown — Standard vs R2R+PGO](../../diagrams/cold-start-breakdown.svg)
 
 ## Production Checklist
 

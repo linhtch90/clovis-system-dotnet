@@ -1,0 +1,26 @@
+@startuml
+title Contribution Workflow
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+
+rectangle Start as "Fork Repository"
+rectangle Clone as "Clone Locally"
+rectangle Branch as "Create Feature Branch"
+rectangle Develop as "Develop Feature\n(Write code + tests)"
+rectangle Verify as "Run Build + Tests"
+rectangle Commit as "Commit & Push"
+rectangle PR as "Open Pull Request"
+rectangle Review as "Maintainer Review"
+rectangle Merge as "Merge to Main" #E8F6F3
+
+Start --> Clone
+Clone --> Branch
+Branch --> Develop
+Develop --> Verify
+Verify --> Commit
+Commit --> PR
+PR --> Review
+Review --> Merge
+
+@enduml

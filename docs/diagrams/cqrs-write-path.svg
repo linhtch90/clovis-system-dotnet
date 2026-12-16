@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="533px" preserveAspectRatio="none" style="width:569px;height:533px;" version="1.1" viewBox="0 0 569 533" width="569px" zoomAndPan="magnify"><defs><filter height="300%" id="f16bfdxuq3fx21" width="300%" x="-1" y="-1"><feGaussianBlur result="blurOut" stdDeviation="2.0"/><feColorMatrix in="blurOut" result="blurOut2" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .4 0"/><feOffset dx="4.0" dy="4.0" in="blurOut2" result="blurOut3"/><feBlend in="SourceGraphic" in2="blurOut3" mode="normal"/></filter></defs><g><text fill="#000000" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="210" x="183" y="11.7589">CQRS Write Path — Polyglot Persistence</text><!--MD5=[730db4fc6ac9516d74bc97688529d4b9]
+entity LedgerSvc--><rect fill="#E8F8E8" filter="url(#f16bfdxuq3fx21)" height="49.9638" style="stroke: #34495E; stroke-width: 1.5;" width="124" x="203" y="33.1819"/><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="74" x="213" y="54.9408">LedgerService</text><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="104" x="213" y="69.9227">(PostgreSQL - ACID)</text><!--MD5=[45c72f3854ac4ec3caa972277176fbc3]
+entity Step1--><rect fill="#EBF5FB" filter="url(#f16bfdxuq3fx21)" height="49.9638" style="stroke: #34495E; stroke-width: 1.5;" width="156" x="6" y="153.1219"/><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="136" x="16" y="174.8808">UPDATE account_balances</text><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="81" x="16" y="189.8627">(optimistic lock)</text><!--MD5=[e9a3c35b047cbe867c1faed3aad0fa07]
+entity Step2--><rect fill="#EBF5FB" filter="url(#f16bfdxuq3fx21)" height="49.9638" style="stroke: #34495E; stroke-width: 1.5;" width="135" x="197.5" y="153.1219"/><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="115" x="207.5" y="174.8808">INSERT ledger_entries</text><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="62" x="207.5" y="189.8627">(immutable)</text><!--MD5=[8db8283db99212590553185abdc3dff2]
+entity Step3--><rect fill="#EBF5FB" filter="url(#f16bfdxuq3fx21)" height="49.9638" style="stroke: #34495E; stroke-width: 1.5;" width="165" x="367.5" y="153.1219"/><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="117" x="377.5" y="174.8808">INSERT outbox_events</text><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="145" x="377.5" y="189.8627">(ValidatedTransactionEvent)</text><!--MD5=[cbe8d73be6648713305b4081b11e0a43]
+entity Relay--><rect fill="#EAF2F8" filter="url(#f16bfdxuq3fx21)" height="49.9638" style="stroke: #34495E; stroke-width: 1.5;" width="91" x="404.5" y="263.0919"/><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="71" x="414.5" y="284.8508">Outbox Relay</text><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="68" x="414.5" y="299.8327">(MassTransit)</text><!--MD5=[59ceac3e1bb6f0ece56988f2042cffc2]
+entity Kafka--><path d="M371.5,373.0519 L528.5,373.0519 C533.5,373.0519 533.5,393.0338 533.5,393.0338 C533.5,393.0338 533.5,413.0157 528.5,413.0157 L371.5,413.0157 C366.5,413.0157 366.5,393.0338 366.5,393.0338 C366.5,393.0338 366.5,373.0519 371.5,373.0519 " fill="#FADBD8" filter="url(#f16bfdxuq3fx21)" style="stroke: #A80036; stroke-width: 1.5;"/><path d="M528.5,373.0519 C523.5,373.0519 523.5,393.0338 523.5,393.0338 C523.5,413.0157 528.5,413.0157 528.5,413.0157 " fill="none" style="stroke: #A80036; stroke-width: 1.5;"/><text fill="#000000" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="32" x="371.5" y="389.8108">Kafka:</text><text fill="#000000" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="147" x="371.5" y="404.7927">clovis.transactions.validated</text><!--MD5=[5bacf64ed5ac19b44e4163f6243aa02a]
+entity ClickHouse--><rect fill="#EBF5FB" filter="url(#f16bfdxuq3fx21)" height="49.9638" style="stroke: #34495E; stroke-width: 1.5;" width="104" x="333" y="473.0219"/><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="57" x="343" y="494.7808">ClickHouse</text><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="84" x="343" y="509.7627">(OLAP Analytics)</text><!--MD5=[f1997f437b99c7b766875df32d3d3c28]
+entity ScyllaDB--><rect fill="#EBF5FB" filter="url(#f16bfdxuq3fx21)" height="49.9638" style="stroke: #34495E; stroke-width: 1.5;" width="86" x="472" y="473.0219"/><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="44" x="482" y="494.7808">ScyllaDB</text><text fill="#2C3E50" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="66" x="482" y="509.7627">(Time-Series)</text><path d="M361.5,23.2019 L361.5,54.1619 L327.46,58.1619 L361.5,62.1619 L361.5,93.1294 A0,0 0 0 0 361.5,93.1294 L510.5,93.1294 A0,0 0 0 0 510.5,93.1294 L510.5,33.2019 L500.5,23.2019 L361.5,23.2019 A0,0 0 0 0 361.5,23.2019 " fill="#FBFB77" filter="url(#f16bfdxuq3fx21)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M500.5,23.2019 L500.5,33.2019 L510.5,33.2019 L500.5,23.2019 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="117" x="367.5" y="39.9608">Single source of truth:</text><text fill="#000000" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="128" x="367.5" y="54.9427">PostgreSQL ACID ledger</text><text fill="#000000" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="104" x="367.5" y="69.9246">All writes happen in</text><text fill="#000000" font-family="Arial" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="82" x="367.5" y="84.9065">one transaction</text><!--MD5=[331cdba2c629591b7f1c454df96167fc]
+link LedgerSvc to Step1--><path d="M227.5,83.6019 C198.13,102.7419 157.27,129.3619 126.66,149.3119 " fill="none" id="LedgerSvc-&gt;Step1" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="122.72,151.8719,132.4439,150.3079,126.9086,149.1414,128.0751,143.6062,122.72,151.8719" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[e4f4d24841449195fcfc1be5ab7a8564]
+link LedgerSvc to Step2--><path d="M265,83.6019 C265,101.7919 265,126.7419 265,146.2919 " fill="none" id="LedgerSvc-&gt;Step2" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="265,151.1919,269,142.1919,265,146.1919,261,142.1919,265,151.1919" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[e32b4f6d10afcda6549b2a31abc029ee]
+link LedgerSvc to Step3--><path d="M303.33,83.6019 C333.35,102.7419 375.11,129.3619 406.4,149.3119 " fill="none" id="LedgerSvc-&gt;Step3" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="410.44,151.8919,405.0197,143.6687,406.2299,149.1946,400.7041,150.4048,410.44,151.8919" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[c58745c012b2324b710b282f9a6cfd08]
+link Step3 to Relay--><path d="M450,203.3419 C450,219.0319 450,239.6119 450,256.4419 " fill="none" id="Step3-&gt;Relay" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="450,261.4119,454,252.4119,450,256.4119,446,252.4119,450,261.4119" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[1bda93f721ce58acc12edac6283f5605]
+link Relay to Kafka--><path d="M450,313.4719 C450,329.4319 450,350.2519 450,366.4419 " fill="none" id="Relay-&gt;Kafka" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="450,371.1119,454,362.1119,450,366.1119,446,362.1119,450,371.1119" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[5912fd05ccf0cafdadeb6b0e96bf18aa]
+link Kafka to ClickHouse--><path d="M437.77,413.4019 C428.18,428.6119 414.65,450.0319 403.69,467.3919 " fill="none" id="Kafka-&gt;ClickHouse" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="401.19,471.3519,409.3786,465.8795,403.8605,467.1248,402.6152,461.6067,401.19,471.3519" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[351b499f7e13f3a7699277a99c64e306]
+link Kafka to ScyllaDB--><path d="M462.23,413.4019 C471.82,428.6119 485.35,450.0319 496.31,467.3919 " fill="none" id="Kafka-&gt;ScyllaDB" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="498.81,471.3519,497.3848,461.6067,496.1395,467.1248,490.6214,465.8795,498.81,471.3519" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[a29ed2f99c139ddf0fd932a7b89dc6a0]
+@startuml
+title CQRS Write Path — Polyglot Persistence
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam rectangle {
+    BackgroundColor #ECF0F1
+    BorderColor #34495E
+    FontColor #2C3E50
+}
+
+rectangle LedgerSvc as "LedgerService\n(PostgreSQL - ACID)" #E8F8E8
+
+rectangle Step1 as "UPDATE account_balances\n(optimistic lock)" #EBF5FB
+rectangle Step2 as "INSERT ledger_entries\n(immutable)" #EBF5FB
+rectangle Step3 as "INSERT outbox_events\n(ValidatedTransactionEvent)" #EBF5FB
+
+rectangle Relay as "Outbox Relay\n(MassTransit)" #EAF2F8
+queue Kafka as "Kafka:\nclovis.transactions.validated" #FADBD8
+
+rectangle ClickHouse as "ClickHouse\n(OLAP Analytics)" #EBF5FB
+rectangle ScyllaDB as "ScyllaDB\n(Time-Series)" #EBF5FB
+
+LedgerSvc - -> Step1
+LedgerSvc - -> Step2
+LedgerSvc - -> Step3
+Step3 - -> Relay
+Relay - -> Kafka
+Kafka - -> ClickHouse
+Kafka - -> ScyllaDB
+
+note right of LedgerSvc
+  Single source of truth:
+  PostgreSQL ACID ledger
+  All writes happen in
+  one transaction
+end note
+
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 17:22:07 GMT+07:00 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 25.0.3+9-LTS
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

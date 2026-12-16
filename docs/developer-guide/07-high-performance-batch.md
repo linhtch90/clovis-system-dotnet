@@ -138,25 +138,21 @@ private async Task WriteToDeadLetterAsync(string executionId, BulkTransactionIte
 ## EOD Settlement Reconciliation
 
 ### Job Flow
-```
-Hangfire Cron (00:15 UTC)
-    │
-    ▼
-BatchController.LaunchJob("dailySettlementReconciliationJob")
-    │
-    ▼
-BatchJobOrchestrationService.LaunchEodSettlementJobAsync()
-    │
-    ├─▶ Get tenants with transactions on settlement date
-    ├─▶ Parallel processing (semaphore, max 4)
-    │     │
-    │     ├─▶ Calculate totals from outbox_events
-    │     ├─▶ Compare vs expected (external source)
-    │     ├─▶ Compute discrepancy
-    │     └─▶ Persist TenantSettlement
-    │
-    └─▶ Aggregate results → JobExecutionDto
-```
+
+![EOD Settlement Reconciliation — Job Flow](../../diagrams/eod-settlement-job-flow.svg)
+
+The EOD settlement job follows this flow:
+
+1. **Hangfire Cron** triggers at 00:15 UTC
+2. **BatchController** launches the `dailySettlementReconciliationJob`
+3. **BatchJobOrchestrationService** orchestrates the job
+4. **Get Tenants** — retrieves tenants with transactions on the settlement date
+5. **Parallel Processing** — semaphore-limited (max 4) concurrent partition processing
+   - Calculate totals from outbox_events
+   - Compare vs expected (external source)
+   - Compute discrepancy
+   - Persist TenantSettlement
+6. **Aggregate Results** → JobExecutionDto
 
 ### Settlement Entity
 ```csharp
