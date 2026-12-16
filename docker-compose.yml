@@ -1,0 +1,502 @@
+version: '3.9'
+
+services:
+  # =============================================================================
+  # Infrastructure: PostgreSQL 17 (Primary DB)
+  # =============================================================================
+  postgres:
+    image: postgres:17-alpine
+    container_name: clovis-postgres
+    environment:
+      POSTGRES_DB: clovis
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./deploy/docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d clovis"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 1G
+    networks:
+      - clovis-network
+
+  # =============================================================================
+  # Infrastructure: Redis 8 / Valkey (Cache, Rate Limit, Idempotency, Pub/Sub)
+  # =============================================================================
+  redis:
+    image: valkey/valkey:8-alpine
+    container_name: clovis-redis
+    command: ["valkey-server", "--maxmemory", "2gb", "--maxmemory-policy", "allkeys-lru", "--save", "60", "1000"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 3G
+        reservations:
+          memory: 2G
+    networks:
+      - clovis-network
+
+  # =============================================================================
+  # Infrastructure: Apache Kafka 3.9 (KRaft mode)
+  # =============================================================================
+  kafka:
+    image: confluentinc/cp-kafka:7.9.0
+    container_name: clovis-kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_NUM_PARTITIONS: 16
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:9092"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 2G
+    networks:
+      - clovis-network
+
+  # =============================================================================
+  # Infrastructure: ScyllaDB 6.2 (Time-series telemetry)
+  # =============================================================================
+  scylladb:
+    image: scylladb/scylla:6.2
+    container_name: clovis-scylladb
+    command: [
+      "--smp", "4",
+      "--memory", "4G",
+      "--overprovisioned", "1",
+      "--default-compaction-strategy", "TimeWindowCompactionStrategy"
+    ]
+    ports:
+      - "9042:9042"
+    volumes:
+      - scylla_data:/var/lib/scylla
+    environment:
+      SCYLLA_SEEDS: "scylladb"
+    healthcheck:
+      test: ["CMD", "cqlsh", "-e", "SELECT now() FROM system.local"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 6G
+        reservations:
+          memory: 4G
+    networks:
+      - clovis-network
+
+  # =============================================================================
+  # Infrastructure: ClickHouse 24.8 (OLAP analytics)
+  # =============================================================================
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    container_name: clovis-clickhouse
+    environment:
+      CLICKHOUSE_DB: clovis
+      CLICKHOUSE_USER: clovis
+      CLICKHOUSE_PASSWORD: clovis
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./deploy/docker/clickhouse-init:/docker-entrypoint-initdb.d:ro
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8123/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 2G
+    networks:
+      - clovis-network
+
+  # =============================================================================
+  # Observability: OpenTelemetry Collector
+  # =============================================================================
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.120.0
+    container_name: clovis-otel-collector
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    ports:
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+      - "8888:8888"   # Prometheus metrics
+      - "13133:13133" # Health check
+    volumes:
+      - ./deploy/observability/otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
+    depends_on:
+      - loki
+      - prometheus
+    networks:
+      - clovis-network
+
+  # =============================================================================
+  # Observability: Grafana Loki 3.2 (Log aggregation)
+  # =============================================================================
+  loki:
+    image: grafana/loki:3.2.0
+    container_name: clovis-loki
+    command: ["-config.file=/etc/loki-config.yaml"]
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./deploy/observability/loki-config.yaml:/etc/loki-config.yaml:ro
+      - loki_data:/var/lib/loki
+    networks:
+      - clovis-network
+
+  # =============================================================================
+  # Observability: Prometheus (Metrics)
+  # =============================================================================
+  prometheus:
+    image: prom/prometheus:v3.0.0
+    container_name: clovis-prometheus
+    command:
+      - "--config.file=/etc/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=30d"
+      - "--web.enable-lifecycle"
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./deploy/observability/prometheus.yml:/etc/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks:
+      - clovis-network
+
+  # =============================================================================
+  # Observability: Grafana (Visualization)
+  # =============================================================================
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: clovis-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_INSTALL_PLUGINS: grafana-piechart-panel
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./deploy/observability/grafana-datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro
+      - ./deploy/observability/grafana-dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml:ro
+      - ./deploy/observability/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+      - loki
+    networks:
+      - clovis-network
+
+  # =============================================================================
+  # Clovis Services (built from source)
+  # =============================================================================
+  edge-gateway:
+    build:
+      context: ..
+      dockerfile: deploy/docker/Dockerfile.dotnet10
+      args:
+        SERVICE_NAME: Clovis.EdgeGateway
+    container_name: clovis-edge-gateway
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - Clovis__Observability__OtlpEndpoint=http://otel-collector:4317
+      - Clovis__Observability__ServiceName=clovis-edge-gateway
+      - Clovis__EdgeGateway__RateLimit__RedisConnectionString=redis:6379
+      - Clovis__EdgeGateway__Downstream__Services__ingestion-service__BaseUrl=http://ingestion-service:8081/
+      - ConnectionStrings__Redis=redis:6379
+      - ConnectionStrings__PostgreSQL=Host=postgres;Database=clovis;Username=postgres;Password=postgres
+    ports:
+      - "8080:8080"
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      ingestion-service:
+        condition: service_healthy
+    networks:
+      - clovis-network
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
+
+  ingestion-service:
+    build:
+      context: ..
+      dockerfile: deploy/docker/Dockerfile.dotnet10
+      args:
+        SERVICE_NAME: Clovis.IngestionService
+    container_name: clovis-ingestion-service
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - Clovis__Observability__OtlpEndpoint=http://otel-collector:4317
+      - Clovis__Observability__ServiceName=clovis-ingestion-service
+      - Clovis__Caching__TwoTier__L2__ConnectionString=redis:6379
+      - Clovis__Caching__Idempotency__RedisConnectionString=redis:6379
+      - Clovis__Outbox__Relay__BatchSize=100
+      - Clovis__IngestionService__RiskEngine__BaseUrl=http://risk-engine:8082/
+      - Clovis__IngestionService__LedgerService__BaseUrl=http://ledger-service:8083/
+      - ConnectionStrings__Redis=redis:6379
+      - ConnectionStrings__PostgreSQL=Host=postgres;Database=clovis;Username=postgres;Password=postgres
+    ports:
+      - "8081:8081"
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      risk-engine:
+        condition: service_healthy
+      ledger-service:
+        condition: service_healthy
+    networks:
+      - clovis-network
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
+
+  risk-engine:
+    build:
+      context: ..
+      dockerfile: deploy/docker/Dockerfile.dotnet10
+      args:
+        SERVICE_NAME: Clovis.RiskEngine
+    container_name: clovis-risk-engine
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - Clovis__Observability__OtlpEndpoint=http://otel-collector:4317
+      - Clovis__Observability__ServiceName=clovis-risk-engine
+      - Clovis__RiskEngine__VelocityCheck__RedisConnectionString=redis:6379
+      - ConnectionStrings__Redis=redis:6379
+      - ConnectionStrings__PostgreSQL=Host=postgres;Database=clovis;Username=postgres;Password=postgres
+    ports:
+      - "8082:8082"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - clovis-network
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
+
+  ledger-service:
+    build:
+      context: ..
+      dockerfile: deploy/docker/Dockerfile.dotnet10
+      args:
+        SERVICE_NAME: Clovis.LedgerService
+    container_name: clovis-ledger-service
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - Clovis__Observability__OtlpEndpoint=http://otel-collector:4317
+      - Clovis__Observability__ServiceName=clovis-ledger-service
+      - Clovis__Caching__TwoTier__L2__ConnectionString=redis:6379
+      - Clovis__Caching__Idempotency__RedisConnectionString=redis:6379
+      - Clovis__Outbox__Relay__BatchSize=100
+      - Clovis__LedgerService__ConnectionString=Host=postgres;Database=clovis;Username=postgres;Password=postgres
+      - ConnectionStrings__Redis=redis:6379
+      - ConnectionStrings__PostgreSQL=Host=postgres;Database=clovis;Username=postgres;Password=postgres
+    ports:
+      - "8083:8083"
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+      - clovis-network
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
+
+  stream-processor:
+    build:
+      context: ..
+      dockerfile: deploy/docker/Dockerfile.dotnet10
+      args:
+        SERVICE_NAME: Clovis.StreamProcessor
+    container_name: clovis-stream-processor
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - Clovis__Observability__OtlpEndpoint=http://otel-collector:4317
+      - Clovis__Observability__ServiceName=clovis-stream-processor
+      - Clovis__StreamProcessor__Kafka__BootstrapServers=kafka:9092
+      - Clovis__StreamProcessor__ClickHouse__ConnectionString=http://clickhouse:8123
+      - Clovis__StreamProcessor__ScyllaDB__ContactPoints=scylladb:9042
+      - Clovis__StreamProcessor__RedisInvalidation__ConnectionString=redis:6379
+      - ConnectionStrings__Redis=redis:6379
+      - ConnectionStrings__PostgreSQL=Host=postgres;Database=clovis;Username=postgres;Password=postgres
+      - ConnectionStrings__ClickHouse=http://clickhouse:8123
+      - ConnectionStrings__ScyllaDB=scylladb:9042
+    ports:
+      - "8084:8084"
+    depends_on:
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+      scylladb:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+      - clovis-network
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 1G
+
+  query-service:
+    build:
+      context: ..
+      dockerfile: deploy/docker/Dockerfile.dotnet10
+      args:
+        SERVICE_NAME: Clovis.QueryService
+    container_name: clovis-query-service
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - Clovis__Observability__OtlpEndpoint=http://otel-collector:4317
+      - Clovis__Observability__ServiceName=clovis-query-service
+      - Clovis__Caching__TwoTier__L2__ConnectionString=redis:6379
+      - Clovis__QueryService__ClickHouse__ConnectionString=http://clickhouse:8123
+      - Clovis__QueryService__ScyllaDB__ContactPoints=scylladb:9042
+      - ConnectionStrings__Redis=redis:6379
+      - ConnectionStrings__PostgreSQL=Host=postgres;Database=clovis;Username=postgres;Password=postgres
+      - ConnectionStrings__ClickHouse=http://clickhouse:8123
+      - ConnectionStrings__ScyllaDB=scylladb:9042
+    ports:
+      - "8085:8085"
+    depends_on:
+      redis:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+      scylladb:
+        condition: service_healthy
+    networks:
+      - clovis-network
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
+
+  batch-processor:
+    build:
+      context: ..
+      dockerfile: deploy/docker/Dockerfile.dotnet10
+      args:
+        SERVICE_NAME: Clovis.BatchProcessor
+    container_name: clovis-batch-processor
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - Clovis__Observability__OtlpEndpoint=http://otel-collector:4317
+      - Clovis__Observability__ServiceName=clovis-batch-processor
+      - Clovis__Caching__TwoTier__L2__ConnectionString=redis:6379
+      - Clovis__Caching__Idempotency__RedisConnectionString=redis:6379
+      - Clovis__Outbox__Relay__BatchSize=100
+      - Clovis__BatchProcessor__ConnectionString=Host=postgres;Database=clovis;Username=postgres;Password=postgres
+      - Clovis__BatchProcessor__Hangfire__ConnectionString=Host=postgres;Database=clovis;Username=postgres;Password=postgres
+      - ConnectionStrings__Redis=redis:6379
+      - ConnectionStrings__PostgreSQL=Host=postgres;Database=clovis;Username=postgres;Password=postgres
+    ports:
+      - "8086:8086"
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+      - clovis-network
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 1G
+
+volumes:
+  postgres_data:
+  redis_data:
+  kafka_data:
+  scylla_data:
+  clickhouse_data:
+  loki_data:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  clovis-network:
+    driver: bridge

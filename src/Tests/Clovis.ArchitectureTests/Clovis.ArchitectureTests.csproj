@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageId>Clovis.ArchitectureTests</PackageId>
+    <Description>Architecture governance tests using NetArchTest</Description>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.0" />
+    <PackageReference Include="xunit" Version="2.9.0" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.0" />
+    <PackageReference Include="NetArchTest.Rules" Version="1.3.2" />
+    <PackageReference Include="FluentAssertions" Version="6.12.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\Clovis.Common.Domain\Clovis.Common.Domain.csproj" />
+    <ProjectReference Include="..\..\Shared\Clovis.Observability\Clovis.Observability.csproj" />
+    <ProjectReference Include="..\..\Shared\Clovis.Caching\Clovis.Caching.csproj" />
+    <ProjectReference Include="..\..\Shared\Clovis.Outbox\Clovis.Outbox.csproj" />
+    <ProjectReference Include="..\Services\Clovis.EdgeGateway\Clovis.EdgeGateway.csproj" />
+    <ProjectReference Include="..\Services\Clovis.IngestionService\Clovis.IngestionService.csproj" />
+    <ProjectReference Include="..\Services\Clovis.RiskEngine\Clovis.RiskEngine.csproj" />
+    <ProjectReference Include="..\Services\Clovis.LedgerService\Clovis.LedgerService.csproj" />
+    <ProjectReference Include="..\Services\Clovis.StreamProcessor\Clovis.StreamProcessor.csproj" />
+    <ProjectReference Include="..\Services\Clovis.QueryService\Clovis.QueryService.csproj" />
+    <ProjectReference Include="..\Services\Clovis.BatchProcessor\Clovis.BatchProcessor.csproj" />
+  </ItemGroup>
+</Project>

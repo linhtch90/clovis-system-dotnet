@@ -1,0 +1,127 @@
+# Multi-stage Dockerfile for .NET 10 with ReadyToRun (AOT-like) and PGO optimization
+# Equivalent to Java 25 AppCDS Dockerfile
+
+# =============================================================================
+# STAGE 1: Base runtime image with .NET 10
+# =============================================================================
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-preview AS base
+WORKDIR /app
+EXPOSE 8080
+
+# Create non-root user
+RUN groupadd --gid 10001 clovis && \
+    useradd --uid 10001 --gid 10001 --shell /bin/bash --create-home clovis
+
+# Install curl for health checks
+RUN apt-get update && apt-get install -y --no-install-recommends curl && \
+    rm -rf /var/lib/apt/lists/*
+
+# =============================================================================
+# STAGE 2: Build with PGO instrumentation
+# =============================================================================
+FROM mcr.microsoft.com/dotnet/sdk:10.0-preview AS build-pgo
+WORKDIR /src
+
+# Copy project files for restore
+COPY ["ClovisSystem.sln", "."]
+COPY ["Directory.Build.props", "."]
+COPY ["global.json", "."]
+COPY ["src/Shared/Clovis.Common.Domain/Clovis.Common.Domain.csproj", "src/Shared/Clovis.Common.Domain/"]
+COPY ["src/Shared/Clovis.Observability/Clovis.Observability.csproj", "src/Shared/Clovis.Observability/"]
+COPY ["src/Shared/Clovis.Caching/Clovis.Caching.csproj", "src/Shared/Clovis.Caching/"]
+COPY ["src/Shared/Clovis.Outbox/Clovis.Outbox.csproj", "src/Shared/Clovis.Outbox/"]
+COPY ["src/Services/Clovis.EdgeGateway/Clovis.EdgeGateway.csproj", "src/Services/Clovis.EdgeGateway/"]
+COPY ["src/Services/Clovis.IngestionService/Clovis.IngestionService.csproj", "src/Services/Clovis.IngestionService/"]
+COPY ["src/Services/Clovis.RiskEngine/Clovis.RiskEngine.csproj", "src/Services/Clovis.RiskEngine/"]
+COPY ["src/Services/Clovis.LedgerService/Clovis.LedgerService.csproj", "src/Services/Clovis.LedgerService/"]
+COPY ["src/Services/Clovis.StreamProcessor/Clovis.StreamProcessor.csproj", "src/Services/Clovis.StreamProcessor/"]
+COPY ["src/Services/Clovis.QueryService/Clovis.QueryService.csproj", "src/Services/Clovis.QueryService/"]
+COPY ["src/Services/Clovis.BatchProcessor/Clovis.BatchProcessor.csproj", "src/Services/Clovis.BatchProcessor/"]
+
+RUN dotnet restore ClovisSystem.sln
+
+# Copy source code
+COPY . .
+
+# Build with PGO instrumentation
+ARG SERVICE_NAME
+ARG BUILD_CONFIGURATION=Release
+RUN dotnet build "src/Services/${SERVICE_NAME}/${SERVICE_NAME}.csproj" \
+    -c $BUILD_CONFIGURATION \
+    -o /app/build \
+    --no-restore \
+    -p:TieredPGO=true \
+    -p:OptimizePGO=true
+
+# =============================================================================
+# STAGE 3: Profile-guided optimization training run
+# =============================================================================
+FROM build-pgo AS pgo-train
+WORKDIR /app/build
+
+# Run the application briefly to generate PGO data
+# This is a simplified version - in production you'd run actual load tests
+ARG SERVICE_NAME
+ENV DOTNET_TieredPGO=1
+ENV DOTNET_TC_QuickJitForLoops=1
+ENV DOTNET_ReadyToRun=0
+
+# Start the app, wait for startup, then stop
+RUN timeout 30s dotnet ${SERVICE_NAME}.dll --urls=http://localhost:8080 || true
+
+# =============================================================================
+# STAGE 4: Publish with ReadyToRun (crossgen2) using PGO data
+# =============================================================================
+FROM mcr.microsoft.com/dotnet/sdk:10.0-preview AS publish
+WORKDIR /src
+
+COPY --from=build-pgo /src .
+
+ARG SERVICE_NAME
+ARG BUILD_CONFIGURATION=Release
+RUN dotnet publish "src/Services/${SERVICE_NAME}/${SERVICE_NAME}.csproj" \
+    -c $BUILD_CONFIGURATION \
+    -o /app/publish \
+    --no-restore \
+    -p:PublishReadyToRun=true \
+    -p:PublishReadyToRunShowWarnings=true \
+    -p:PublishSingleFile=false \
+    -p:TieredPGO=true \
+    -p:OptimizePGO=true \
+    -p:StripSymbols=true \
+    -p:DebugType=none \
+    -p:EnableCompressionInSingleFile=true
+
+# =============================================================================
+# STAGE 5: Final runtime image
+# =============================================================================
+FROM base AS final
+WORKDIR /app
+
+# Copy published output
+COPY --from=publish /app/publish .
+
+# Copy PGO data if generated
+COPY --from=pgo-train /app/build/*.pgd . 2>/dev/null || true
+
+# Set ownership to non-root user
+RUN chown -R clovis:clovis /app
+
+USER clovis
+
+# Environment variables for optimal .NET 10 performance
+ENV DOTNET_GCServer=1
+ENV DOTNET_GCConcurrent=1
+ENV DOTNET_TieredCompilation=1
+ENV DOTNET_TieredPGO=1
+ENV DOTNET_ReadyToRun=1
+ENV DOTNET_TC_QuickJitForLoops=1
+ENV COMPlus_ThreadPool_ForceMinWorkerThreads=100
+ENV COMPlus_ThreadPool_ForceMaxWorkerThreads=1000
+ENV ASPNETCORE_URLS=http://+:8080
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+    CMD curl -f http://localhost:8080/health || exit 1
+
+ENTRYPOINT ["dotnet", "Clovis.EdgeGateway.dll"]

@@ -1,0 +1,135 @@
+{
+  "dashboard": {
+    "uid": "clovis-overview",
+    "title": "Clovis System Overview",
+    "tags": ["clovis", "overview"],
+    "timezone": "utc",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Request Rate (RPS)",
+        "type": "graph",
+        "datasource": "Prometheus",
+        "targets": [
+          {
+            "expr": "sum(rate(http_server_requests_seconds_count{service_name=~\"clovis-.*\"}[1m])) by (service_name)",
+            "legendFormat": "{{service_name}}"
+          }
+        ],
+        "xaxis": {"mode": "time"},
+        "yaxes": [{"format": "reqps"}, {"format": "short"}],
+        "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8}
+      },
+      {
+        "id": 2,
+        "title": "Latency P99 (ms)",
+        "type": "graph",
+        "datasource": "Prometheus",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{service_name=~\"clovis-.*\"}[1m])) by (service_name, le)) * 1000",
+            "legendFormat": "{{service_name}}"
+          }
+        ],
+        "xaxis": {"mode": "time"},
+        "yaxes": [{"format": "ms"}, {"format": "short"}],
+        "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8}
+      },
+      {
+        "id": 3,
+        "title": "Error Rate",
+        "type": "graph",
+        "datasource": "Prometheus",
+        "targets": [
+          {
+            "expr": "sum(rate(http_server_requests_seconds_count{service_name=~\"clovis-.*\",status=~\"5..\"}[1m])) by (service_name) / sum(rate(http_server_requests_seconds_count{service_name=~\"clovis-.*\"}[1m])) by (service_name)",
+            "legendFormat": "{{service_name}}"
+          }
+        ],
+        "xaxis": {"mode": "time"},
+        "yaxes": [{"format": "percentunit"}, {"format": "short"}],
+        "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8}
+      },
+      {
+        "id": 4,
+        "title": "Circuit Breaker State",
+        "type": "stat",
+        "datasource": "Prometheus",
+        "targets": [
+          {
+            "expr": "clovis_resilience_circuit_breaker_state{service_name=~\"clovis-.*\"}",
+            "legendFormat": "{{service_name}} - {{state}}"
+          }
+        ],
+        "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8}
+      },
+      {
+        "id": 5,
+        "title": "Rate Limit Rejections",
+        "type": "graph",
+        "datasource": "Prometheus",
+        "targets": [
+          {
+            "expr": "sum(rate(clovis_ratelimit_rejected_total[1m])) by (tenant)",
+            "legendFormat": "{{tenant}}"
+          }
+        ],
+        "xaxis": {"mode": "time"},
+        "yaxes": [{"format": "reqps"}, {"format": "short"}],
+        "gridPos": {"x": 0, "y": 16, "w": 12, "h": 8}
+      },
+      {
+        "id": 6,
+        "title": "Cache Hit Ratio",
+        "type": "graph",
+        "datasource": "Prometheus",
+        "targets": [
+          {
+            "expr": "sum(rate(clovis_cache_l1_hits_total[1m])) by (service_name) / (sum(rate(clovis_cache_l1_hits_total[1m])) by (service_name) + sum(rate(clovis_cache_l1_misses_total[1m])) by (service_name))",
+            "legendFormat": "{{service_name}} L1"
+          },
+          {
+            "expr": "sum(rate(clovis_cache_l2_hits_total[1m])) by (service_name) / (sum(rate(clovis_cache_l2_hits_total[1m])) by (service_name) + sum(rate(clovis_cache_l2_misses_total[1m])) by (service_name))",
+            "legendFormat": "{{service_name}} L2"
+          }
+        ],
+        "xaxis": {"mode": "time"},
+        "yaxes": [{"format": "percentunit"}, {"format": "short"}],
+        "gridPos": {"x": 12, "y": 16, "w": 12, "h": 8}
+      },
+      {
+        "id": 7,
+        "title": "Kafka Consumer Lag",
+        "type": "graph",
+        "datasource": "Prometheus",
+        "targets": [
+          {
+            "expr": "kafka_consumer_group_lag{topic=\"clovis.transactions.validated\"}",
+            "legendFormat": "{{partition}}"
+          }
+        ],
+        "xaxis": {"mode": "time"},
+        "yaxes": [{"format": "short"}, {"format": "short"}],
+        "gridPos": {"x": 0, "y": 24, "w": 12, "h": 8}
+      },
+      {
+        "id": 8,
+        "title": "Batch Job Executions",
+        "type": "table",
+        "datasource": "Prometheus",
+        "targets": [
+          {
+            "expr": "clovis_batch_job_executions_total",
+            "format": "table"
+          }
+        ],
+        "gridPos": {"x": 12, "y": 24, "w": 12, "h": 8}
+      }
+    ],
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "refresh": "10s"
+  }
+}

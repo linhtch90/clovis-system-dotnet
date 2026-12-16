@@ -1,0 +1,55 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: stream-processor-kafka-scaler
+  namespace: clovis-system
+spec:
+  scaleTargetRef:
+    name: stream-processor
+  pollingInterval: 15
+  cooldownPeriod: 180
+  minReplicaCount: 3
+  maxReplicaCount: 64
+  fallback:
+    failureThreshold: 3
+    replicas: 6
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: kafka-cluster.kafka.svc.cluster.local:9092
+        consumerGroup: clovis-stream-processor
+        topic: clovis.transactions.validated
+        lagThreshold: "1000"
+        offsetResetPolicy: earliest
+        version: "3.9.0"
+        excludePersistentLag: "false"
+        allowIdleConsumers: "true"
+    - type: cpu
+      metadata:
+        type: Utilization
+        value: "70"
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: ingestion-service-scaler
+  namespace: clovis-system
+spec:
+  scaleTargetRef:
+    name: ingestion-service
+  pollingInterval: 15
+  cooldownPeriod: 180
+  minReplicaCount: 3
+  maxReplicaCount: 50
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus.monitoring.svc.cluster.local:9090
+        metricName: http_server_requests_seconds_count
+        query: sum(rate(http_server_requests_seconds_count{service_name="clovis-ingestion-service"}[1m]))
+        threshold: "500"
+        authModes: "none"
+    - type: cpu
+      metadata:
+        type: Utilization
+        value: "70"

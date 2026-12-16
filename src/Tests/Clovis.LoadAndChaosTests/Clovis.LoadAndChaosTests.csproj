@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageId>Clovis.LoadAndChaosTests</PackageId>
+    <Description>Load testing and chaos engineering benchmarks using BenchmarkDotNet and Polly.Contrib.Simmy</Description>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.0" />
+    <PackageReference Include="xunit" Version="2.9.0" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.0" />
+    <PackageReference Include="BenchmarkDotNet" Version="0.14.0" />
+    <PackageReference Include="Polly" Version="8.5.0" />
+    <PackageReference Include="Polly.Contrib.Simmy" Version="0.5.0" />
+    <PackageReference Include="FluentAssertions" Version="6.12.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\Clovis.Common.Domain\Clovis.Common.Domain.csproj" />
+    <ProjectReference Include="..\..\Shared\Clovis.Observability\Clovis.Observability.csproj" />
+    <ProjectReference Include="..\..\Shared\Clovis.Caching\Clovis.Caching.csproj" />
+    <ProjectReference Include="..\..\Shared\Clovis.Outbox\Clovis.Outbox.csproj" />
+    <ProjectReference Include="..\Services\Clovis.EdgeGateway\Clovis.EdgeGateway.csproj" />
+    <ProjectReference Include="..\Services\Clovis.IngestionService\Clovis.IngestionService.csproj" />
+    <ProjectReference Include="..\Services\Clovis.RiskEngine\Clovis.RiskEngine.csproj" />
+    <ProjectReference Include="..\Services\Clovis.LedgerService\Clovis.LedgerService.csproj" />
+    <ProjectReference Include="..\Services\Clovis.StreamProcessor\Clovis.StreamProcessor.csproj" />
+    <ProjectReference Include="..\Services\Clovis.QueryService\Clovis.QueryService.csproj" />
+    <ProjectReference Include="..\Services\Clovis.BatchProcessor\Clovis.BatchProcessor.csproj" />
+  </ItemGroup>
+</Project>
