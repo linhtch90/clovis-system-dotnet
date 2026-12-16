@@ -4,7 +4,7 @@
 # =============================================================================
 # STAGE 1: Base runtime image with .NET 10
 # =============================================================================
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-preview AS base
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-preview AS base
 WORKDIR /app
 EXPOSE 8080
 
