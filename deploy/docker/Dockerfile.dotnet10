@@ -19,7 +19,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl && \
 # =============================================================================
 # STAGE 2: Build with PGO instrumentation
 # =============================================================================
-FROM mcr.microsoft.com/dotnet/sdk:10.0-preview AS build-pgo
+FROM mcr.microsoft.com/dotnet/sdk:11.0-preview AS build-pgo
 WORKDIR /src
 
 # Copy project files for restore
@@ -72,7 +72,7 @@ RUN timeout 30s dotnet ${SERVICE_NAME}.dll --urls=http://localhost:8080 || true
 # =============================================================================
 # STAGE 4: Publish with ReadyToRun (crossgen2) using PGO data
 # =============================================================================
-FROM mcr.microsoft.com/dotnet/sdk:10.0-preview AS publish
+FROM mcr.microsoft.com/dotnet/sdk:11.0-preview AS publish
 WORKDIR /src
 
 COPY --from=build-pgo /src .
