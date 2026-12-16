@@ -11,11 +11,11 @@
   <ItemGroup>
     <ProjectReference Include="..\Clovis.Common.Domain\Clovis.Common.Domain.csproj" />
     <ProjectReference Include="..\Clovis.Observability\Clovis.Observability.csproj" />
-    <PackageReference Include="MassTransit" Version="8.3.0" />
-    <PackageReference Include="MassTransit.EntityFrameworkCore" Version="8.3.0" />
+    <PackageReference Include="MassTransit" Version="9.3.1" />
+    <PackageReference Include="MassTransit.EntityFrameworkCore" Version="9.3.1" />
     <PackageReference Include="MassTransit.Kafka" Version="8.3.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.15" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.0" />
   </ItemGroup>
 </Project>
