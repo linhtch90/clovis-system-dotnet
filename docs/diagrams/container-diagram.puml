@@ -1,0 +1,74 @@
+@startuml
+!define RECTANGLE class
+
+title Clovis System - C4 Level 2: Container Diagram
+
+' Styling
+skinparam container {
+    BackgroundColor<<service>> #E8F8E8
+    BorderColor<<service>> #27AE60
+    BackgroundColor<<db>> #FEF9E7
+    BorderColor<<db>> #F39C12
+    BackgroundColor<<queue>> #FADBD8
+    BorderColor<<queue>> #E74C3C
+    BackgroundColor<<cache>> #EBF5FB
+    BorderColor<<cache>> #3498DB
+}
+
+' External
+actor "Client" as Client
+
+' Containers
+container "Edge Gateway\nASP.NET Core 10\nPort 8080" as EdgeGateway <<service>>
+container "Ingestion Service\nASP.NET Core 10\nPort 8081" as Ingestion <<service>>
+container "Risk Engine\nASP.NET Core 10\nPort 8082" as RiskEngine <<service>>
+container "Ledger Service\nASP.NET Core 10 + EF Core 10\nPort 8083" as Ledger <<service>>
+container "Stream Processor\nASP.NET Core 10 + MassTransit\nPort 8084" as StreamProc <<service>>
+container "Query Service\nASP.NET Core 10\nPort 8085" as QuerySvc <<service>>
+container "Batch Processor\nASP.NET Core 10 + Hangfire\nPort 8086" as BatchProc <<service>>
+
+' Data Stores
+container_db "PostgreSQL 17\n(Ledger, Outbox, Batch)" as Postgres <<db>>
+container_db "Redis 8/Valkey\n(Cache, Rate Limit, Idempotency)" as Redis <<cache>>
+container_db "Apache Kafka 3.9 KRaft\n(Events, DLQ)" as Kafka <<queue>>
+container_db "ClickHouse 24.8\n(OLAP Analytics)" as ClickHouse <<db>>
+container_db "ScyllaDB 6.2\n(Time-Series Telemetry)" as ScyllaDB <<db>>
+
+' Infrastructure
+container "OpenTelemetry Collector\n(OTLP → Prometheus/Loki/Tempo)" as OTEL <<service>>
+container "Grafana + Prometheus + Loki" as Monitoring <<service>>
+container "Hangfire Dashboard\n(Job Management)" as Hangfire <<service>>
+
+' Relationships
+Client --> EdgeGateway : HTTPS/REST\nRate Limit, Auth
+EdgeGateway --> Ingestion : HTTP/Internal\nTransaction Command
+Ingestion --> RiskEngine : HTTP/Internal\nRisk Evaluation
+Ingestion --> Ledger : HTTP/Internal\nLedger Commit
+Ledger --> Postgres : ADO.NET/EF Core\nACID Transactions
+Ledger --> Redis : StackExchange.Redis\nIdempotency, Cache
+Ingestion --> Redis : StackExchange.Redis\nIdempotency Barrier
+RiskEngine --> Redis : StackExchange.Redis\nVelocity Counters
+Ledger --> Kafka : MassTransit Producer\nOutbox Events
+Kafka --> StreamProc : MassTransit Consumer\nValidatedTransactionEvent
+StreamProc --> ClickHouse : HTTP/JSONEachRow\nBulk Insert
+StreamProc --> ScyllaDB : CQL/UNLOGGED BATCH\nTime-Series Insert
+StreamProc --> Redis : Pub/Sub\nCache Invalidation
+QuerySvc --> ClickHouse : HTTP/Parameterized\nOLAP Queries
+QuerySvc --> ScyllaDB : CQL/Prepared\nTelemetry Queries
+QuerySvc --> Redis : StackExchange.Redis\nNear-Cache (L1/L2)
+BatchProc --> Postgres : EF Core\nStaging, Settlements
+BatchProc --> Kafka : MassTransit Saga\nEOD Orchestration
+BatchProc --> Hangfire : Recurring Jobs\nCron Scheduling
+
+' Observability
+EdgeGateway ..> OTEL : OTLP Metrics/Traces/Logs
+Ingestion ..> OTEL : OTLP Metrics/Traces/Logs
+RiskEngine ..> OTEL : OTLP Metrics/Traces/Logs
+Ledger ..> OTEL : OTLP Metrics/Traces/Logs
+StreamProc ..> OTEL : OTLP Metrics/Traces/Logs
+QuerySvc ..> OTEL : OTLP Metrics/Traces/Logs
+BatchProc ..> OTEL : OTLP Metrics/Traces/Logs
+
+OTEL --> Monitoring : Prometheus/Loki/Tempo
+
+@enduml

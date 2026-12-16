@@ -1,0 +1,87 @@
+@startuml
+title Checkout Flow Sequence Diagram
+
+actor "Client" as Client
+participant "Edge Gateway\n:8080" as Gateway
+participant "Ingestion Service\n:8081" as Ingestion
+participant "Redis\n(Cache/Idempotency)" as Redis
+participant "Risk Engine\n:8082" as RiskEngine
+participant "Ledger Service\n:8083" as Ledger
+participant "PostgreSQL\n(Ledger + Outbox)" as Postgres
+participant "Kafka\n(Outbox Events)" as Kafka
+
+== Idempotency Check ==
+Client -> Gateway : POST /api/v1/transactions\nHeaders: X-Tenant-Id, Idempotency-Key, X-Correlation-Id
+Gateway -> Gateway : Rate Limit Check (Lua Token Bucket)
+alt Rate Limited
+    Gateway --> Client : 429 Too Many Requests\nRFC 9457 ProblemDetails
+else OK
+    Gateway -> Ingestion : HTTP POST /api/v1/transactions\n+ Correlation Headers
+end
+
+Ingestion -> Redis : TryAcquire(IdempotencyKey, 5min TTL)\nLua SET NX PX
+alt In-Flight Conflict
+    Redis --> Ingestion : (false, null)
+    Ingestion --> Gateway : 409 Conflict\nDuplicateInFlightException
+    Gateway --> Client : 409 Conflict\nRFC 9457 ProblemDetails
+else Idempotent Replay
+    Redis --> Ingestion : (false, receiptJson)
+    Ingestion --> Gateway : 200 OK + Receipt\nIdempotentReplay=true
+    Gateway --> Client : 200 OK + Receipt
+else Acquired
+    Redis --> Ingestion : (true, null)
+end
+
+== Risk Evaluation (Parallel, 25ms deadline) ==
+par Velocity Check
+    Ingestion -> RiskEngine : POST /api/v1/risk/evaluate
+    RiskEngine -> Redis : SortedSet Add/Count\nVelocity Window
+    Redis --> RiskEngine : Count, Sum
+    RiskEngine --> Ingestion : RiskCheckResult
+and Rules Check
+    RiskEngine -> Redis : MemoryCache Get/Set\nRule Set (10min TTL)
+    Redis --> RiskEngine : RuleSet
+    RiskEngine --> Ingestion : RiskCheckResult
+and Anomaly Scoring
+    RiskEngine -> RiskEngine : Heuristic Scoring\n(Amount, Region, Device)
+    RiskEngine --> Ingestion : RiskCheckResult
+end
+
+RiskEngine -> RiskEngine : AggregateResults()\nMax Score + Factors
+alt Risk Rejected/Manual Review
+    RiskEngine --> Ingestion : RiskDecision.Rejected/ManualReview
+    Ingestion -> Redis : Complete(IdempotencyKey, Receipt, 24hr TTL)
+    Ingestion --> Gateway : 422 Unprocessable Entity\nRisk Rejected
+    Gateway --> Client : 422 + ProblemDetails
+else Approved
+    RiskEngine --> Ingestion : RiskDecision.Approved(score, factors)
+end
+
+== Ledger Commit (ACID) ==
+Ingestion -> Ledger : POST /api/v1/ledger/entries\n{TransactionId, AccountId, Amount, ...}
+Ledger -> Postgres : BEGIN TRANSACTION
+Ledger -> Postgres : SELECT account_balances\nWHERE account_id = @id FOR UPDATE
+Ledger -> Postgres : UPDATE account_balances\nSET available = available - @amt, version = version + 1\nWHERE account_id = @id AND version = @ver
+Ledger -> Postgres : INSERT ledger_entries (debit)
+Ledger -> Postgres : INSERT ledger_entries (credit)
+Ledger -> Postgres : INSERT outbox_events (ValidatedTransactionEvent)
+Ledger -> Postgres : COMMIT
+Postgres --> Ledger : Success / ConcurrencyException
+
+alt Insufficient Funds / Concurrency
+    Ledger --> Ingestion : 409 Conflict\nProblemDetails
+    Ingestion -> Redis : Release(IdempotencyKey)
+    Ingestion --> Gateway : 409 Conflict
+    Gateway --> Client : 409 Conflict
+else Success
+    Ledger --> Ingestion : 201 Created + LedgerCommitResult
+    Ingestion -> Redis : Complete(IdempotencyKey, Receipt, 24hr TTL)
+    Ingestion --> Gateway : 202 Accepted + Receipt
+    Gateway --> Client : 202 Accepted + TransactionReceipt
+end
+
+== Async Event Publishing ==
+Postgres -> Kafka : Outbox Relay Worker\nFOR UPDATE SKIP LOCKED\nMassTransit Producer (acks=all)
+Kafka --> Postgres : PublishedAt = NOW()
+
+@enduml

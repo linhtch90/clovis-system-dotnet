@@ -1,0 +1,82 @@
+```mermaid
+gantt
+    title 15ms P99 Checkout Latency Budget Decomposition
+    dateFormat  X
+    axisFormat  %Mms
+    
+    section Rate Limiting
+    Lua Token Bucket (Redis)     :crit, rl, 0, 0.5
+    
+    section Idempotency
+    Lua SET NX PX (Redis)        :crit, idem, 0.5, 1.3
+    
+    section Risk Evaluation (Parallel)
+    Velocity Check (Redis)       :crit, vel, 1.3, 3.8
+    Rules Check (MemoryCache)    :crit, rules, 1.3, 3.8
+    Anomaly Scoring (CPU)        :crit, anomaly, 1.3, 3.8
+    
+    section Ledger Commit
+    Optimistic Lock + 2PC        :crit, ledger, 5.1, 12.1
+    
+    section Headroom
+    Network/Serialization        :headroom, 12.1, 15
+```
+
+```mermaid
+pie showData
+    title Latency Budget Allocation (15ms P99)
+    "Rate Limit (Lua Token Bucket)" : 0.5
+    "Idempotency (Lua SET NX PX)" : 0.8
+    "Risk Velocity (Redis SortedSet)" : 1.4
+    "Risk Rules (MemoryCache)" : 1.4
+    "Risk Anomaly (Heuristic)" : 1.4
+    "Ledger Commit (PostgreSQL)" : 7.0
+    "Headroom (Network/Serialization)" : 2.5
+```
+
+```mermaid
+flowchart LR
+    subgraph Budget[15ms P99 Target]
+        RL[Rate Limit<br/>0.5ms / 3%]
+        ID[Idempotency<br/>0.8ms / 5%]
+        RV[Risk Velocity<br/>1.4ms / 9%]
+        RR[Risk Rules<br/>1.4ms / 9%]
+        RA[Risk Anomaly<br/>1.4ms / 9%]
+        LC[Ledger Commit<br/>7.0ms / 47%]
+        HR[Headroom<br/>2.5ms / 17%]
+    end
+    
+    RL --> ID --> RV & RR & RA --> LC --> HR
+    
+    style LC fill:#FADBD8,stroke:#E74C3C
+    style RL fill:#EBF5FB,stroke:#3498DB
+    style ID fill:#EBF5FB,stroke:#3498DB
+    style RV fill:#FEF9E7,stroke:#F39C12
+    style RR fill:#FEF9E7,stroke:#F39C12
+    style RA fill:#FEF9E7,stroke:#F39C12
+    style HR fill:#D5F5E3,stroke:#27AE60
+```
+
+```mermaid
+graph TB
+    subgraph RiskEngine[Risk Engine - 25ms Deadline]
+        direction TB
+        ST[StructuredTaskScope.RunAllAsync<br/>deadline=25ms]
+        ST --> VC[Velocity Check<br/>Redis SortedSet]
+        ST --> RC[Rules Check<br/>MemoryCache L1]
+        ST --> AC[Anomaly Scoring<br/>Heuristic CPU]
+        VC & RC & AC --> AG[AggregateResults<br/>MaxScore + Factors]
+    end
+    
+    subgraph Fallbacks[Deadline Exceeded]
+        TO[TimeoutException<br/>after 25ms]
+        FB[Fallback: ManualReviewRequired]
+    end
+    
+    ST -.->|deadline exceeded| TO
+    TO --> FB
+    
+    style ST fill:#EBF5FB,stroke:#3498DB
+    style TO fill:#FADBD8,stroke:#E74C3C
+    style FB fill:#FEF9E7,stroke:#F39C12
+```

@@ -1,0 +1,60 @@
+@startuml
+!define RECTANGLE class
+
+title Clovis System - C4 Level 1: System Context
+
+' Styling
+skinparam component {
+    BackgroundColor<<external>> #E8F4FD
+    BorderColor<<external>> #3498DB
+    BackgroundColor<<internal>> #E8F8E8
+    BorderColor<<internal>> #27AE60
+    BackgroundColor<<db>> #FEF9E7
+    BorderColor<<db>> #F39C12
+}
+
+' Actors
+actor "End Customer" as Customer <<external>>
+actor "Merchant Portal" as Merchant <<external>>
+actor "Admin/Ops" as Admin <<external>>
+
+' External Systems
+rectangle "Payment Networks\n(Visa, MC, ACH)" as PaymentNetworks <<external>>
+rectangle "Risk Data Providers\n(Email, Device, Geo)" as RiskProviders <<external>>
+rectangle "Observability Stack\n(Grafana, Loki, Tempo)" as Observability <<external>>
+
+' System Boundary
+package "Clovis Financial Platform" <<internal>> {
+    rectangle "Edge Gateway\n(Rate Limit, Auth, Routing)" as EdgeGateway
+    rectangle "Ingestion Service\n(Idempotency, Orchestration)" as Ingestion
+    rectangle "Risk Engine\n(Parallel Evaluation)" as RiskEngine
+    rectangle "Ledger Service\n(ACID System of Record)" as Ledger
+    rectangle "Stream Processor\n(Kafka → ClickHouse/ScyllaDB)" as StreamProc
+    rectangle "Query Service\n(CQRS Read Models)" as QuerySvc
+    rectangle "Batch Processor\n(EOD Settlement, Jobs)" as BatchProc
+}
+
+' Relationships
+Customer --> EdgeGateway : HTTPS/REST\nSubmit Transaction
+Merchant --> EdgeGateway : HTTPS/REST\nQuery Analytics
+Admin --> EdgeGateway : HTTPS/REST\nManage Tenants
+
+EdgeGateway --> Ingestion : HTTP/Internal\nTransaction Command
+Ingestion --> RiskEngine : HTTP/Internal\nRisk Evaluation
+Ingestion --> Ledger : HTTP/Internal\nLedger Commit
+Ledger --> StreamProc : Kafka/Event\nValidatedTransactionEvent
+StreamProc --> QuerySvc : Eventual\nClickHouse/ScyllaDB
+BatchProc --> Ledger : Scheduled\nSettlement Reconciliation
+
+Ingestion --> PaymentNetworks : Async\nSettlement Files
+RiskEngine --> RiskProviders : Sync/Async\nEnrichment Data
+
+EdgeGateway ..> Observability : Metrics/Logs/Traces
+Ingestion ..> Observability : Metrics/Logs/Traces
+RiskEngine ..> Observability : Metrics/Logs/Traces
+Ledger ..> Observability : Metrics/Logs/Traces
+StreamProc ..> Observability : Metrics/Logs/Traces
+QuerySvc ..> Observability : Metrics/Logs/Traces
+BatchProc ..> Observability : Metrics/Logs/Traces
+
+@enduml

@@ -1,0 +1,81 @@
+@startuml
+title EOD Settlement Reconciliation Sequence Diagram
+
+actor "Hangfire Scheduler\n(Cron 00:15 UTC)" as Hangfire
+participant "Batch Processor\n:8086" as BatchProc
+participant "PostgreSQL\n(Ledger, Outbox, Batch)" as Postgres
+participant "MassTransit Saga\n(EOD Settlement)" as Saga
+participant "Kafka\n(Commands/Events)" as Kafka
+participant "Query Service\n:8085" as QuerySvc
+
+== Scheduled Trigger ==
+Hangfire -> BatchProc : POST /api/v1/batch/jobs/launch\n{JobName: dailySettlementReconciliationJob, settlementDate: 2026-12-15}
+
+BatchProc -> Postgres : INSERT batch_job_executions\n(executionId, jobName, status=STARTING)
+BatchProc -> Postgres : UPDATE batch_job_executions SET status=RUNNING
+
+== Partitioning ==
+BatchProc -> Postgres : SELECT MIN/MAX(item_seq)\nFROM batch_staging_items WHERE status=PENDING
+Postgres --> BatchProc : minSeq=1, maxSeq=50000
+BatchProc -> BatchProc : Create 8 partitions\nitemsPerPartition = 6250
+BatchProc -> Postgres : INSERT batch_partition_executions\n(partitionKey, startSeq, endSeq, chunkSize=1000)
+
+== Parallel Partition Processing ==
+par Partition 0 (seq 1-6250)
+    BatchProc -> Postgres : SELECT * FROM batch_staging_items\nWHERE item_seq BETWEEN 1 AND 6250\nORDER BY item_seq LIMIT 1000
+    Postgres --> BatchProc : Chunk[1000]
+    loop For each chunk
+        BatchProc -> IngestionService : POST /api/v1/transactions (parallel)
+        IngestionService --> BatchProc : TransactionReceipt
+        BatchProc -> Postgres : UPDATE staging SET status=COMPLETED\nWHERE item_seq IN (...)
+        BatchProc -> Postgres : UPDATE partition SET readCount=..., writeCount=...
+    end
+    BatchProc -> Postgres : UPDATE partition SET status=COMPLETED
+and Partition 1 (seq 6251-12500)
+    ... same pattern ...
+and Partition 2 (seq 12501-18750)
+    ... same pattern ...
+and Partition 3 (seq 18751-25000)
+    ... same pattern ...
+and Partition 4 (seq 25001-31250)
+    ... same pattern ...
+and Partition 5 (seq 31251-37500)
+    ... same pattern ...
+and Partition 6 (seq 37501-43750)
+    ... same pattern ...
+and Partition 7 (seq 43751-50000)
+    ... same pattern ...
+end
+
+== Job Completion ==
+BatchProc -> Postgres : UPDATE job_execution\nSET status=COMPLETED, readCount=50000, writeCount=50000
+Postgres --> BatchProc : OK
+
+== EOD Settlement (Separate Job) ==
+Hangfire -> BatchProc : POST /api/v1/batch/jobs/launch\n{JobName: dailySettlementReconciliationJob, settlementDate: 2026-12-15}
+
+BatchProc -> Postgres : SELECT DISTINCT tenant_id\nFROM outbox_events\nWHERE created_at BETWEEN '2026-12-15 00:00' AND '2026-12-15 23:59'\nAND published_at IS NOT NULL
+
+par Tenant A
+    BatchProc -> Postgres : SELECT COUNT(*), SUM(amount), SUM(fees)\nFROM outbox_events WHERE tenant_id='A' AND date=...
+    Postgres --> BatchProc : {txns: 15000, volume: 2.5M, fees: 12500}
+    BatchProc -> Saga : Start EodSettlementSaga\n{tenantId: 'A', settlementDate: 2026-12-15}
+    Saga -> Kafka : EodSettlementStarted
+    Saga -> Saga : Calculate totals, fees, net amount
+    Saga -> Kafka : EodSettlementCalculated
+    Saga -> Saga : Reconcile vs expected
+    Saga -> Kafka : EodSettlementReconciled
+    Saga -> Postgres : INSERT tenant_settlements\n{tenantId, date, txns, volume, fees, net, discrepancy, status=RECONCILED}
+and Tenant B
+    ... same pattern ...
+and Tenant C
+    ... same pattern ...
+end
+
+BatchProc -> Postgres : UPDATE job_execution SET status=COMPLETED
+
+== Verification ==
+QuerySvc -> Postgres : SELECT * FROM tenant_settlements\nWHERE settlement_date = '2026-12-15'
+Postgres --> QuerySvc : Settlement list
+
+@enduml

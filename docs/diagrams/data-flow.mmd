@@ -1,0 +1,99 @@
+```mermaid
+flowchart TB
+    subgraph Write_Path["Write Path (Strong Consistency)"]
+        A[Ledger Service] -->|ACID Transaction| B[(PostgreSQL 17)]
+        B -->|INSERT outbox_events| C[Outbox Table]
+        C -->|MassTransit Relay| D[Kafka Topic\nclovis.transactions.validated]
+    end
+
+    subgraph Stream_Processing["Stream Processing (Eventual Consistency)"]
+        D -->|Consumer Group| E[Stream Processor]
+        E -->|Micro-batch 100/100ms| F[(ClickHouse 24.8)]
+        E -->|UNLOGGED BATCH| G[(ScyllaDB 6.2)]
+        E -->|Pub/Sub Invalidate| H[(Redis 8)]
+    end
+
+    subgraph Read_Path["Read Path (CQRS)"]
+        I[Query Service] -->|Parameterized Query| F
+        I -->|Prepared Statement| G
+        I -->|Two-Tier Near-Cache| H
+        H -.->|L1 MemoryCache| J[In-Process <100µs]
+        H -.->|L2 Redis| K[Distributed <1ms]
+    end
+
+    subgraph Batch_Path["Batch Processing"]
+        L[Batch Processor] -->|Partitioned Jobs| B
+        L -->|Keyset Seek| M[Staging Table]
+        L -->|EOD Settlement| N[Saga Orchestration]
+        N -->|MassTransit Saga| D
+    end
+
+    style B fill:#FEF9E7,stroke:#F39C12
+    style D fill:#FADBD8,stroke:#E74C3C
+    style F fill:#EBF5FB,stroke:#3498DB
+    style G fill:#EBF5FB,stroke:#3498DB
+    style H fill:#D5F5E3,stroke:#27AE60
+```
+
+```mermaid
+erDiagram
+    ACCOUNT_BALANCE ||--o{ LEDGER_ENTRY : has
+    LEDGER_ENTRY }|--|| OUTBOX_EVENT : generates
+    OUTBOX_EVENT ||--|| KAFKA_EVENT : publishes
+    KAFKA_EVENT ||--o{ CLICKHOUSE_ROW : materializes
+    KAFKA_EVENT ||--o{ SCYLLADB_ROW : materializes
+    OUTBOX_EVENT ||--o{ BATCH_STAGING : seeds
+    BATCH_STAGING ||--o{ BATCH_PARTITION : partitions
+    BATCH_PARTITION ||--|| BATCH_JOB_EXECUTION : tracks
+    TENANT_SETTLEMENT ||--|| BATCH_JOB_EXECUTION : produces
+
+    ACCOUNT_BALANCE {
+        string account_id PK
+        string tenant_id
+        string currency
+        decimal available_balance
+        decimal pending_balance
+        bytes version "RowVersion"
+        datetime created_at
+        datetime updated_at
+    }
+    LEDGER_ENTRY {
+        string entry_id PK
+        string transaction_id
+        string account_id
+        string counterparty_id
+        decimal amount
+        string currency
+        enum entry_type
+        decimal balance_after
+        datetime created_at
+        json metadata
+    }
+    OUTBOX_EVENT {
+        uuid id PK
+        string event_type
+        jsonb payload
+        string tenant_id
+        string correlation_id
+        string idempotency_key
+        datetime created_at
+        datetime published_at
+        int retry_count
+        string last_error
+        string partition_key
+        bytes version
+    }
+    TENANT_SETTLEMENT {
+        string settlement_id PK
+        string tenant_id
+        date settlement_date
+        bigint total_transactions
+        decimal total_volume
+        decimal total_fees
+        decimal net_settlement_amount
+        decimal expected_volume
+        decimal discrepancy
+        enum status
+        datetime reconciled_at
+    }
+```
