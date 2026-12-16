@@ -1,58 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
-  <defs>
-    <marker id="arrow" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#2c3e50"/>
-    </marker>
-    <style>
-      .label { font-family: Arial, sans-serif; font-size: 13px; fill: #2c3e50; text-anchor: middle; }
-      .formula { font-family: "Courier New", monospace; font-size: 16px; fill: #e74c3c; font-weight: bold; }
-      .value { font-family: Arial, sans-serif; font-size: 13px; fill: #34495e; }
-      .box { fill: #ecf0f1; stroke: #34495e; stroke-width: 2; rx: 6; ry: 6; }
-      .box-optimal { fill: #e8f6f3; stroke: #1abc9c; stroke-width: 3; rx: 6; ry: 6; }
-      .box-retrograde { fill: #fdedec; stroke: #e74c3c; stroke-width: 3; rx: 6; ry: 6; }
-      .title { font-family: Arial, sans-serif; font-size: 20px; fill: #2c3e50; font-weight: bold; text-anchor: middle; }
-      .line { stroke: #34495e; stroke-width: 1; }
-    </style>
-  </defs>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="652px" preserveAspectRatio="none" style="width:499px;height:652px;" version="1.1" viewBox="0 0 499 652" width="499px" zoomAndPan="magnify"><defs><filter height="300%" id="fnkquflyy3jnt" width="300%" x="-1" y="-1"><feGaussianBlur result="blurOut" stdDeviation="2.0"/><feColorMatrix in="blurOut" result="blurOut2" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .4 0"/><feOffset dx="4.0" dy="4.0" in="blurOut2" result="blurOut3"/><feBlend in="SourceGraphic" in2="blurOut3" mode="normal"/></filter></defs><g><text fill="#000000" font-family="sans-serif" font-size="18" lengthAdjust="spacingAndGlyphs" textLength="268" x="119" y="19.2419">Universal Scalability Law — USL</text><!--MD5=[f1d446188ce6ac6bfb8fb791061be160]
+cluster Scaling Regions--><polygon fill="#FFFFFF" filter="url(#fnkquflyy3jnt)" points="22,95.8858,136,95.8858,143,120.9538,272,120.9538,272,640.5158,22,640.5158,22,95.8858" style="stroke: #000000; stroke-width: 1.5;"/><line style="stroke: #000000; stroke-width: 1.5;" x1="22" x2="143" y1="120.9538" y2="120.9538"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="108" x="26" y="112.8518">Scaling Regions</text><!--MD5=[cb8fb3ea0a8e97c4dabcd35bf4c683e0]
+entity Linear--><rect fill="#FEFECE" filter="url(#fnkquflyy3jnt)" height="77.2038" style="stroke: #000000; stroke-width: 1.5;" width="115" x="128.5" y="133.8858"/><text fill="#000000" font-family="sans-serif" font-size="14" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="57" x="157.5" y="158.8518">«Region»</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="95" x="138.5" y="177.9197">Linear Scaling</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="49" x="138.5" y="196.9876">(Low N)</text><!--MD5=[ae6a626ce97635fcfbdea6ba985593ed]
+entity Diminishing--><rect fill="#FEFECE" filter="url(#fnkquflyy3jnt)" height="77.2038" style="stroke: #000000; stroke-width: 1.5;" width="159" x="97.5" y="272.9058"/><text fill="#000000" font-family="sans-serif" font-size="14" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="57" x="148.5" y="297.8718">«Region»</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="139" x="107.5" y="316.9397">Diminishing Returns</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="79" x="107.5" y="336.0076">(Medium N)</text><!--MD5=[58c2727eb418d393d647b83e2760742a]
+entity Peak--><rect fill="#FEFECE" filter="url(#fnkquflyy3jnt)" height="77.2038" style="stroke: #000000; stroke-width: 1.5;" width="124" x="115" y="410.1058"/><text fill="#000000" font-family="sans-serif" font-size="14" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="44" x="155" y="435.0718">«Peak»</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="92" x="125" y="454.1397">Peak Capacity</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="104" x="125" y="473.2076">(N* = √((1−σ)/κ))</text><!--MD5=[a2ea79ba868f61db3b697e2dedcac67d]
+entity Retrograde--><rect fill="#FEFECE" filter="url(#fnkquflyy3jnt)" height="77.2038" style="stroke: #000000; stroke-width: 1.5;" width="218" x="38" y="547.3158"/><text fill="#000000" font-family="sans-serif" font-size="14" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="85" x="104.5" y="572.2818">«Retrograde»</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="76" x="48" y="591.3497">Retrograde</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="198" x="48" y="610.4176">(High N — throughput drops)</text><!--MD5=[d238aebe87953df9fe5eb06da47583da]
+entity Formula--><rect fill="#FEFECE" filter="url(#fnkquflyy3jnt)" height="39.0679" style="stroke: #000000; stroke-width: 1.5;" width="233" x="69.5" y="33.0158"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="213" x="79.5" y="57.9818">C(N) = N / (1 + σ(N−1) + κN(N−1))</text><path d="M288.5,132.0758 L288.5,168.4958 L244,172.4958 L288.5,176.4958 L288.5,212.8999 A0,0 0 0 0 288.5,212.8999 L487.5,212.8999 A0,0 0 0 0 487.5,212.8999 L487.5,142.0758 L477.5,132.0758 L288.5,132.0758 A0,0 0 0 0 288.5,132.0758 " fill="#FBFB77" filter="url(#fnkquflyy3jnt)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M477.5,132.0758 L477.5,142.0758 L487.5,142.0758 L477.5,132.0758 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="152" x="294.5" y="150.9729">Adding workers increases</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="141" x="294.5" y="168.6789">capacity proportionally.</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="178" x="294.5" y="186.3849">Contention (σ) and coherency</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="139" x="294.5" y="204.0909">(κ) overhead negligible.</text><path d="M288.5,417.1558 L288.5,444.7058 L239.26,448.7058 L288.5,452.7058 L288.5,480.2739 A0,0 0 0 0 288.5,480.2739 L479.5,480.2739 A0,0 0 0 0 479.5,480.2739 L479.5,427.1558 L469.5,417.1558 L288.5,417.1558 A0,0 0 0 0 288.5,417.1558 " fill="#FBFB77" filter="url(#fnkquflyy3jnt)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M469.5,417.1558 L469.5,427.1558 L479.5,427.1558 L469.5,417.1558 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="148" x="294.5" y="436.0529">Optimal concurrency N*.</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="170" x="294.5" y="453.7589">Beyond this, adding workers</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="133" x="294.5" y="471.4649">reduces total capacity.</text><path d="M291,554.3558 L291,581.9158 L256.2,585.9158 L291,589.9158 L291,617.4739 A0,0 0 0 0 291,617.4739 L485,617.4739 A0,0 0 0 0 485,617.4739 L485,564.3558 L475,554.3558 L291,554.3558 A0,0 0 0 0 291,554.3558 " fill="#FBFB77" filter="url(#fnkquflyy3jnt)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M475,554.3558 L475,564.3558 L485,564.3558 L475,554.3558 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="165" x="297" y="573.2529">Coherency overhead (cache</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="173" x="297" y="590.9589">invalidation, lock contention)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="123" x="297" y="608.6649">exceeds useful work.</text><!--MD5=[2129ca743692f1b31880ba79fed6ec19]
+link Formula to Linear--><path d="M186,72.4958 C186,87.2358 186,108.3058 186,127.2158 " fill="none" id="Formula-&gt;Linear" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="186,132.0158,190,123.0158,186,127.0158,182,123.0158,186,132.0158" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[d1a6c175074c203faf7d11107af2bde7]
+link Linear to Diminishing--><path d="M183.52,211.2958 C182.4,228.3658 181.06,248.6458 179.9,266.4058 " fill="none" id="Linear-&gt;Diminishing" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="179.57,271.3158,184.1532,262.5984,179.8988,266.3267,176.1705,262.0723,179.57,271.3158" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[cf447fc7bf573b7981a34baaac597835]
+link Diminishing to Peak--><path d="M177,350.5258 C177,367.0858 177,386.5858 177,403.7658 " fill="none" id="Diminishing-&gt;Peak" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="177,408.4558,181,399.4558,177,403.4558,173,399.4558,177,408.4558" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[6c89ac46a6b0c3a847db0d3cff4c0684]
+link Peak to Retrograde--><path d="M168.56,487.7358 C164.89,504.2858 160.56,523.7958 156.75,540.9658 " fill="none" id="Peak-&gt;Retrograde" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="155.7,545.6958,161.562,537.7815,156.7877,540.8156,153.7536,536.0412,155.7,545.6958" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[438c905e91163b343d362bdfe4a16576]
+@startuml
+title Universal Scalability Law — USL
 
-  <!-- Title -->
-  <text x="400" y="35" class="title">Universal Scalability Law (USL)</text>
+skinparam component {
+    BackgroundColor<<Region>> #ECF0F1
+    BorderColor<<Component>> #34495E
+    BackgroundColor<<Peak>> #E8F8E8
+    BorderColor<<Peak>> #27AE60
+    BackgroundColor<<Retrograde>> #FADBD8
+    BorderColor<<Retrograde>> #E74C3C
+}
 
-  <!-- Formula -->
-  <text x="400" y="65" class="formula">C(N) = N / (1 + σ(N−1) + κN(N−1))</text>
+rectangle "C(N) = N / (1 + σ(N−1) + κN(N−1))" as Formula
 
-  <!-- USL Curve -->
-  <polyline points="50,350 120,290 190,200 260,130 330,100 400,110 470,150 540,210 610,290 680,380 750,470" 
-            fill="none" stroke="#3498db" stroke-width="3" marker-end="url(#arrow)"/>
+package "Scaling Regions" {
+    rectangle "Linear Scaling\n(Low N)" as Linear <<Region>>
+    rectangle "Diminishing Returns\n(Medium N)" as Diminishing <<Region>>
+    rectangle "Peak Capacity\n(N* = √((1−σ)/κ))" as Peak <<Peak>>
+    rectangle "Retrograde\n(High N — throughput drops)" as Retrograde <<Retrograde>>
+}
 
-  <!-- X axis -->
-  <line x1="40" y1="480" x2="760" y2="480" class="line" marker-end="url(#arrow)"/>
-  <text x="400" y="495" class="label">N = Concurrency (workers)</text>
+Formula - -> Linear
+Linear - -> Diminishing
+Diminishing - -> Peak
+Peak - -> Retrograde
 
-  <!-- Y axis -->
-  <line x1="40" y1="50" x2="40" y2="480" class="line" marker-end="url(#arrow)"/>
-  <text x="25" y="265" class="label" transform="rotate(-90 25,265)">C(N) = Relative Capacity</text>
+note right of Linear
+  Adding workers increases
+  capacity proportionally.
+  Contention (σ) and coherency
+  (κ) overhead negligible.
+end note
 
-  <!-- Peak annotation -->
-  <circle cx="330" cy="100" r="8" fill="#e74c3c"/>
-  <text x="330" y="80" class="label">Peak: N* ≈ √((1−σ)/κ)</text>
+note right of Peak
+  Optimal concurrency N*.
+  Beyond this, adding workers
+  reduces total capacity.
+end note
 
-  <!-- Zones -->
-  <rect x="40" y="50" width="320" height="430" fill="#e8f6f3" opacity="0.3"/>
-  <text x="100" y="240" class="label" font-size="12" font-weight="bold">Linear Scaling Region</text>
-  <text x="100" y="260" class="label" font-size="12">σ = contention (serialization)</text>
+note right of Retrograde
+  Coherency overhead (cache
+  invalidation, lock contention)
+  exceeds useful work.
+end note
 
-  <rect x="330" y="80" width="420" height="400" fill="#fdedec" opacity="0.3"/>
-  <text x="460" y="300" class="label" font-size="12" font-weight="bold">Retrograde Region</text>
-  <text x="460" y="320" class="label" font-size="12">κ = coherency (cache invalidation)</text>
+@enduml
 
-  <!-- Clovis example -->
-  <rect x="400" y="380" width="350" height="100" class="box-optimal"/>
-  <text x="575" y="410" class="label" font-size="13" font-weight="bold">Clovis Risk Engine</text>
-  <text x="575" y="430" class="label" font-size="12">σ=0.15, κ=0.02 → N* ≈ 7 workers</text>
-  <text x="575" y="450" class="label" font-size="12">Peak ≈ 17K RPS per instance</text>
-  <text x="575" y="470" class="label" font-size="12">→ 2 instances for 20K RPS target</text>
-
-  <!-- Legend -->
-  <text x="50" y="500" class="label" font-size="11">Blue: Capacity curve | Red dot: Peak | Green: Scaling region | Red: Retrograde region</text>
-</svg>
+PlantUML version 1.2020.02(Sun Mar 01 17:22:07 GMT+07:00 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 25.0.3+9-LTS
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

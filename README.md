@@ -60,41 +60,33 @@ dotnet run --project src/Tests/Clovis.LoadAndChaosTests -c Release -- --job Batc
 
 ## Architecture
 
-```
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│   Client    │────▶│ EdgeGateway │────▶│ Ingestion   │────▶│ RiskEngine  │
-│             │     │ :8080       │     │ :8081       │     │ :8082       │
-└─────────────┘     │ Rate Limit  │     │ Idempotency │     │ Parallel    │
-                    │ Lua Token   │     │ Orchestrate │     │ 3 checks    │
-                    └─────────────┘     └──────┬──────┘     └──────┬──────┘
-                                               │                 │
-                    ┌─────────────┐            │                 │
-                    │  Ledger     │◀───────────┘                 │
-                    │  :8083      │                              │
-                    │  ACID +     │                              │
-                    │  Outbox     │                              │
-                    └──────┬──────┘                              │
-                           │                                     │
-                           ▼                                     ▼
-                    ┌─────────────┐                      ┌─────────────┐
-                    │   Kafka     │                      │  StreamProc │
-                    │  (Outbox)   │─────────────────────▶│  :8084      │
-                    └─────────────┘   ValidatedTxnEvent  │  MicroBatch │
-                                                       │  ClickHouse │
-                                                       │  ScyllaDB   │
-                                                       │  Redis Inv  │
-                                                       └──────┬──────┘
-                                                              │
-                                         ┌────────────────────┘
-                                         ▼
-                                  ┌─────────────┐     ┌─────────────┐
-                                  │  QuerySvc   │     │BatchProcessor│
-                                  │  :8085      │     │  :8086       │
-                                  │ ClickHouse  │     │ 8 VT Parts   │
-                                  │ ScyllaDB    │     │ Keyset Seek  │
-                                  │ Near-Cache  │     │ EOD + Hangfire│
-                                  └─────────────┘     └─────────────┘
-```
+Clovis System follows a clean, layered architecture with 7 independently deployable microservices and 4 shared platform libraries.
+
+### System Context
+
+![System Context](docs/diagrams/system-context.svg)
+
+### Container Diagram
+
+![Container Diagram](docs/diagrams/container-diagram.svg)
+
+### Component Diagram
+
+![Component Diagram](docs/diagrams/component-diagram.svg)
+
+### Kubernetes Deployment
+
+![Deployment Diagram](docs/diagrams/deployment.svg)
+
+### Sequence: Synchronous Checkout
+
+![Checkout Sequence](docs/diagrams/sequence-checkout.svg)
+
+### Sequence: EOD Settlement Reconciliation
+
+![Settlement Sequence](docs/diagrams/sequence-settlement.svg)
+
+For the full diagram catalog with PlantUML source files and rendering instructions, see [`docs/diagrams/README.md`](docs/diagrams/README.md) and the [Documentation Portal](docs/README.md#architecture-diagrams).
 
 ---
 

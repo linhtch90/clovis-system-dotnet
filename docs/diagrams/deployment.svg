@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="160px" preserveAspectRatio="none" style="width:316px;height:160px;background:#000000;" version="1.1" viewBox="0 0 316 160" width="316px" zoomAndPan="magnify"><defs/><g><rect fill="#25111C" height="1" style="stroke: #25111C; stroke-width: 1.0;" width="1" x="0" y="0"/><rect fill="#33FF02" height="24.0679" style="stroke: #33FF02; stroke-width: 1.0;" width="309" x="5" y="5"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="230" x="6" y="20">[From deployment.puml (line 5) ]</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="0" x="9" y="43.0679"/><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="73" x="5" y="62.1358">@startuml</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="309" x="5" y="81.2038">title Clovis System - Kubernetes Deployment</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="0" x="9" y="100.2717"/><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="195" x="5" y="119.3396">node "Kubernetes Cluster" {</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="200" x="21" y="138.4075">namespace "clovis-system" {</text><text fill="#FF0000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="93" x="9" y="157.4754">Syntax Error?</text><!--MD5=[3787dce159e3518aaf6e1c24a1f56cba]
+@startuml
+title Clovis System - Kubernetes Deployment
+
+node "Kubernetes Cluster" {
+    namespace "clovis-system" {
+        namespace "ingress-nginx" {
+            [Ingress Controller] as Ingress
+        }
+        
+        namespace "monitoring" {
+            [Prometheus] as Prometheus
+            [Grafana] as Grafana
+            [Loki] as Loki
+            [OTel Collector] as OTEL
+        }
+        
+        package "Services" {
+            [Edge Gateway\nDeployment: 3-100 replicas\nHPA: CPU 70%, RPS 1000] as EdgeGateway
+            [Ingestion Service\nDeployment: 3-50 replicas\nHPA: CPU 70%, RPS 500] as Ingestion
+            [Risk Engine\nDeployment: 3-50 replicas\nHPA: CPU 70%, RPS 500] as RiskEngine
+            [Ledger Service\nDeployment: 3-50 replicas\nHPA: CPU 70%, RPS 500] as Ledger
+            [Stream Processor\nDeployment: 3-64 replicas\nKEDA: Kafka Lag > 1000] as StreamProc
+            [Query Service\nDeployment: 3-20 replicas\nHPA: CPU 70%, RPS 200] as QuerySvc
+            [Batch Processor\nDeployment: 1-16 replicas\nKEDA: Pending Items > 10K] as BatchProc
+        }
+        
+        package "Infrastructure" {
+            [PostgreSQL 17\nStatefulSet: 3 replicas\nPatroni HA] as Postgres
+            [Redis 8/Valkey\nCluster: 6 nodes\nSentinel HA] as Redis
+            [Kafka 3.9 KRaft\nStrimzi Operator: 3 brokers] as Kafka
+            [ClickHouse 24.8\nStatefulSet: 3 replicas\nKeeper: 3 nodes] as ClickHouse
+            [ScyllaDB 6.2\nCluster: 3 nodes\nRack-aware] as ScyllaDB
+        }
+    }
+}
+
+node "External" {
+    [Client Apps] as Client
+    [Payment Networks] as PaymentNet
+    [Risk Providers] as RiskProv
+}
+
+Client - -> Ingress : HTTPS/443
+Ingress - -> EdgeGateway : HTTP/8080
+EdgeGateway - -> Ingestion : HTTP/8081
+Ingestion - -> RiskEngine : HTTP/8082
+Ingestion - -> Ledger : HTTP/8083
+Ledger - -> Postgres : TCP/5432
+Ingestion - -> Redis : TCP/6379
+RiskEngine - -> Redis : TCP/6379
+Ledger - -> Kafka : TCP/9092
+Kafka - -> StreamProc : TCP/9092
+StreamProc - -> ClickHouse : HTTP/8123
+StreamProc - -> ScyllaDB : TCP/9042
+StreamProc - -> Redis : TCP/6379
+QuerySvc - -> ClickHouse : HTTP/8123
+QuerySvc - -> ScyllaDB : TCP/9042
+QuerySvc - -> Redis : TCP/6379
+BatchProc - -> Postgres : TCP/5432
+BatchProc - -> Kafka : TCP/9092
+BatchProc - -> Hangfire : HTTP/8086
+
+EdgeGateway ..> OTEL : OTLP/4317
+Ingestion ..> OTEL : OTLP/4317
+RiskEngine ..> OTEL : OTLP/4317
+Ledger ..> OTEL : OTLP/4317
+StreamProc ..> OTEL : OTLP/4317
+QuerySvc ..> OTEL : OTLP/4317
+BatchProc ..> OTEL : OTLP/4317
+OTEL - -> Prometheus : Metrics
+OTEL - -> Loki : Logs
+OTEL - -> Tempo : Traces
+Prometheus - -> Grafana : Query
+Loki - -> Grafana : Query
+
+Kafka -.-> StreamProc : KEDA Kafka Trigger\nlag > 1000
+Prometheus -.-> Ingestion : KEDA Prometheus Trigger\nRPS > 500
+Prometheus -.-> BatchProc : KEDA Prometheus Trigger\npending > 10K
+
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 17:22:07 GMT+07:00 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 25.0.3+9-LTS
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

@@ -1,55 +1,67 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
-  <defs>
-    <marker id="arrow" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#2c3e50"/>
-    </marker>
-    <marker id="arrow-red" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#e74c3c"/>
-    </marker>
-    <style>
-      .label { font-family: Arial, sans-serif; font-size: 14px; fill: #2c3e50; text-anchor: middle; }
-      .formula { font-family: "Courier New", monospace; font-size: 18px; fill: #e74c3c; font-weight: bold; }
-      .value { font-family: Arial, sans-serif; font-size: 13px; fill: #34495e; }
-      .box { fill: #ecf0f1; stroke: #34495e; stroke-width: 2; rx: 8; ry: 8; }
-      .box-highlight { fill: #fdebd0; stroke: #e67e22; stroke-width: 2; rx: 8; ry: 8; }
-      .title { font-family: Arial, sans-serif; font-size: 20px; fill: #2c3e50; font-weight: bold; text-anchor: middle; }
-    </style>
-  </defs>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="573px" preserveAspectRatio="none" style="width:1063px;height:573px;" version="1.1" viewBox="0 0 1063 573" width="1063px" zoomAndPan="magnify"><defs><filter height="300%" id="f9hv8wxs5q04o" width="300%" x="-1" y="-1"><feGaussianBlur result="blurOut" stdDeviation="2.0"/><feColorMatrix in="blurOut" result="blurOut2" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .4 0"/><feOffset dx="4.0" dy="4.0" in="blurOut2" result="blurOut3"/><feBlend in="SourceGraphic" in2="blurOut3" mode="normal"/></filter></defs><g><text fill="#000000" font-family="sans-serif" font-size="18" lengthAdjust="spacingAndGlyphs" textLength="198" x="435.5" y="19.2419">Little's Law — L = λ × W</text><!--MD5=[0ba5ee7700168656dc1b457c6fe9fdac]
+entity Client--><rect fill="#FEFECE" filter="url(#f9hv8wxs5q04o)" height="58.1358" style="stroke: #000000; stroke-width: 1.5;" width="122" x="445" y="32.1458"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="39" x="455" y="57.1118">Client</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="102" x="455" y="76.1797">(Arrival Source)</text><!--MD5=[abea0b42432aea0f9ce66e53feda8644]
+entity System--><rect fill="#FEFECE" filter="url(#f9hv8wxs5q04o)" height="77.2038" style="stroke: #000000; stroke-width: 1.5;" width="177" x="417.5" y="169.2858"/><text fill="#000000" font-family="sans-serif" font-size="14" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="54" x="479" y="194.2518">«Metric»</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="157" x="427.5" y="213.3197">Clovis Checkout System</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="125" x="427.5" y="232.3876">(System Boundary)</text><!--MD5=[d39ec8b43c6e57cf2a36507152b80acf]
+entity Lambda--><rect fill="#FEFECE" filter="url(#f9hv8wxs5q04o)" height="77.2038" style="stroke: #000000; stroke-width: 1.5;" width="140" x="6" y="327.2958"/><text fill="#000000" font-family="sans-serif" font-size="14" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="54" x="49" y="352.2618">«Metric»</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="102" x="16" y="371.3297">λ = Arrival Rate</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="120" x="16" y="390.3976">(requests/second)</text><!--MD5=[0c4b10fe2a7d7aac1cbabe2cca0433dc]
+entity Wtime--><rect fill="#FEFECE" filter="url(#f9hv8wxs5q04o)" height="77.2038" style="stroke: #000000; stroke-width: 1.5;" width="151" x="430.5" y="327.2958"/><text fill="#000000" font-family="sans-serif" font-size="14" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="54" x="479" y="352.2618">«Metric»</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="131" x="440.5" y="371.3297">W = Time in System</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="119" x="440.5" y="390.3976">(latency, seconds)</text><!--MD5=[bfd4808fa88bb6caea5ab3263d4dfac1]
+entity Lconc--><rect fill="#FEFECE" filter="url(#f9hv8wxs5q04o)" height="77.2038" style="stroke: #000000; stroke-width: 1.5;" width="155" x="213.5" y="485.3158"/><text fill="#000000" font-family="sans-serif" font-size="14" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="54" x="264" y="510.2818">«Metric»</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="108" x="223.5" y="529.3497">L = Concurrency</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="135" x="223.5" y="548.4176">(requests in system)</text><path d="M180.5,334.3458 L180.5,361.8958 L146.39,365.8958 L180.5,369.8958 L180.5,397.4639 A0,0 0 0 0 180.5,397.4639 L395.5,397.4639 A0,0 0 0 0 395.5,397.4639 L395.5,344.3458 L385.5,334.3458 L180.5,334.3458 A0,0 0 0 0 180.5,334.3458 " fill="#FBFB77" filter="url(#f9hv8wxs5q04o)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M385.5,334.3458 L385.5,344.3458 L395.5,344.3458 L385.5,334.3458 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="194" x="186.5" y="353.2429">λ (lambda) = average arrival rate.</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="178" x="186.5" y="370.9489">Requests per second entering</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="69" x="186.5" y="388.6549">the system.</text><path d="M616,343.1958 L616,361.8958 L581.77,365.8958 L616,369.8958 L616,388.6079 A0,0 0 0 0 616,388.6079 L820,388.6079 A0,0 0 0 0 820,388.6079 L820,353.1958 L810,343.1958 L616,343.1958 A0,0 0 0 0 616,343.1958 " fill="#FBFB77" filter="url(#f9hv8wxs5q04o)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M810,343.1958 L810,353.1958 L820,353.1958 L810,343.1958 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="162" x="622" y="362.0929">W = average time a request</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="183" x="622" y="379.7989">spends in the system (latency).</text><path d="M404,492.3558 L404,519.9158 L369,523.9158 L404,527.9158 L404,555.4739 A0,0 0 0 0 404,555.4739 L594,555.4739 A0,0 0 0 0 594,555.4739 L594,502.3558 L584,492.3558 L404,492.3558 A0,0 0 0 0 404,492.3558 " fill="#FBFB77" filter="url(#f9hv8wxs5q04o)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M584,492.3558 L584,502.3558 L594,502.3558 L584,492.3558 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="161" x="410" y="511.2529">L = average concurrency —</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="169" x="410" y="528.9589">number of requests in flight.</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="52" x="410" y="546.6649">L = λ × W</text><path d="M854.5,325.4858 L854.5,326.4258 L594.85,239.8958 L854.5,334.4258 L854.5,406.3099 A0,0 0 0 0 854.5,406.3099 L1051.5,406.3099 A0,0 0 0 0 1051.5,406.3099 L1051.5,335.4858 L1041.5,325.4858 L854.5,325.4858 A0,0 0 0 0 854.5,325.4858 " fill="#FBFB77" filter="url(#f9hv8wxs5q04o)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M1041.5,325.4858 L1041.5,335.4858 L1051.5,335.4858 L1041.5,325.4858 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="146" x="860.5" y="344.3829">Example: λ=20,000 req/s,</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="150" x="860.5" y="362.0889">W=0.015s (15ms) → L=300</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="124" x="860.5" y="379.7949">concurrent requests.</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="176" x="860.5" y="397.5009">Provision 2× headroom = 600.</text><!--MD5=[b01be8bdc4fb25d848cf3e7fba7545c0]
+link Client to System--><path d="M506,90.4558 C506,110.8958 506,138.9458 506,162.3858 " fill="none" id="Client-&gt;System" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="506,167.3458,510,158.3458,506,162.3458,502,158.3458,506,167.3458" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="92" x="507" y="135.1829">Requests arrive</text><!--MD5=[4466ac926abe473378fc98393e98bd0b]
+link System to Lambda--><path d="M417.02,236.4958 C347.27,258.7758 248.1,291.8358 163,325.4858 C159.54,326.8558 156.02,328.2858 152.48,329.7558 " fill="none" id="System-&gt;Lambda" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="147.89,331.6858,157.7366,331.8949,152.5011,329.7526,154.6435,324.5171,147.89,331.6858" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="136" x="294.82" y="291.3829">Throughput measured</text><!--MD5=[80434e96488f4e515e2e6327012aed2d]
+link System to Wtime--><path d="M506,246.6558 C506,268.9058 506,297.1858 506,320.5058 " fill="none" id="System-&gt;Wtime" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="506,325.4258,510,316.4258,506,320.4258,502,316.4258,506,325.4258" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="110" x="507" y="291.3829">Latency measured</text><!--MD5=[76c13f44b7c9737c22586037244f384d]
+link Lambda to Lconc--><path d="M128.32,404.8658 C160.18,427.9858 200.9,457.5358 233.64,481.2858 " fill="none" id="Lambda-&gt;Lconc" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="237.59,484.1558,232.6479,475.6367,233.5408,481.2226,227.9548,482.1155,237.59,484.1558" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="52" x="197.37" y="451.2129">L = λ × W</text><!--MD5=[3bbe8ca770ddf6cb3608696b7f17206b]
+link Wtime to Lconc--><path d="M453.68,404.8658 C421.82,427.9858 381.1,457.5358 348.36,481.2858 " fill="none" id="Wtime-&gt;Lconc" style="stroke: #A80036; stroke-width: 1.0;"/><polygon fill="#A80036" points="344.41,484.1558,354.0452,482.1155,348.4592,481.2226,349.3521,475.6367,344.41,484.1558" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="52" x="405.95" y="451.2129">L = λ × W</text><!--MD5=[fcf147864f5c85a58957a17933112b88]
+@startuml
+title Little's Law — L = λ × W
 
-  <!-- Title -->
-  <text x="400" y="35" class="title">Little's Law: L = λ × W</text>
+skinparam component {
+    BackgroundColor<<Metric>> #ECF0F1
+    BorderColor<<Metric>> #34495E
+}
 
-  <!-- System boundary -->
-  <rect x="150" y="80" width="500" height="340" class="box"/>
-  <text x="400" y="100" class="label">Clovis Checkout System</text>
+rectangle "Client\n(Arrival Source)" as Client
+rectangle "Clovis Checkout System\n(System Boundary)" as System <<Metric>>
+rectangle "λ = Arrival Rate\n(requests/second)" as Lambda <<Metric>>
+rectangle "W = Time in System\n(latency, seconds)" as Wtime <<Metric>>
+rectangle "L = Concurrency\n(requests in system)" as Lconc <<Metric>>
 
-  <!-- Arrival (λ) -->
-  <circle cx="200" cy="200" r="20" fill="#27ae60" stroke="#2c3e50" stroke-width="2"/>
-  <text x="200" y="165" class="label" font-size="12">Client</text>
-  <line x1="220" y1="200" x2="260" y2="200" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="240" y="185" class="label" font-size="12">λ = arrival rate</text>
+Client - -> System : Requests arrive
+System - -> Lambda : Throughput measured
+System - -> Wtime : Latency measured
+Lambda - -> Lconc : L = λ × W
+Wtime - -> Lconc : L = λ × W
 
-  <!-- Time in system (W) -->
-  <circle cx="400" cy="250" r="20" fill="#3498db" stroke="#2c3e50" stroke-width="2"/>
-  <text x="400" y="225" class="label" font-size="12">W = time in system</text>
+note right of Lambda
+  λ (lambda) = average arrival rate.
+  Requests per second entering
+  the system.
+end note
 
-  <!-- Concurrency (L) -->
-  <circle cx="600" cy="200" r="20" fill="#9b59b6" stroke="#2c3e50" stroke-width="2"/>
-  <text x="600" y="165" class="label" font-size="12">L = concurrency</text>
+note right of Wtime
+  W = average time a request
+  spends in the system (latency).
+end note
 
-  <!-- Flow arrows -->
-  <path d="M260 200 Q 400 140 540 200" fill="none" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
-  <path d="M560 200 Q 400 260 240 200" fill="none" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+note right of Lconc
+  L = average concurrency —
+  number of requests in flight.
+  L = λ × W
+end note
 
-  <!-- Formula -->
-  <text x="400" y="430" class="formula">L = λ × W</text>
-  <text x="400" y="455" class="value">20,000 req/s × 0.015 s = 300 concurrent requests</text>
+note bottom of System
+  Example: λ=20,000 req/s,
+  W=0.015s (15ms) → L=300
+  concurrent requests.
+  Provision 2× headroom = 600.
+end note
 
-  <!-- Legend -->
-  <rect x="50" y="450" width="20" height="20" fill="#27ae60"/>
-  <text x="80" y="465" class="label" font-size="12">λ: Arrival rate</text>
-  <rect x="200" y="450" width="20" height="20" fill="#3498db"/>
-  <text x="230" y="465" class="label" font-size="12">W: Time in system</text>
-  <rect x="380" y="450" width="20" height="20" fill="#9b59b6"/>
-  <text x="410" y="465" class="label" font-size="12">L: Concurrency</text>
-</svg>
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 17:22:07 GMT+07:00 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 25.0.3+9-LTS
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

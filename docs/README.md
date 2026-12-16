@@ -76,7 +76,73 @@ The blog series is where Clovis delivers its highest research value. Each post p
 | [Sequence: Settlement](docs/diagrams/sequence-settlement.puml) | EOD settlement sequence |
 | [Deployment](docs/diagrams/deployment.puml) | Kubernetes deployment topology |
 
-[Diagrams README](docs/diagrams/README.md)
+### 5. Architecture Diagrams
+
+All diagrams are rendered from PlantUML source in [`docs/diagrams/`](docs/diagrams/). Each SVG is embedded below for immediate viewing.
+
+#### C4 Level 1 — System Context
+
+![System Context Diagram](diagrams/system-context.svg)
+
+External actors (Customer, Merchant Portal, Admin/Ops) and external systems (Payment Networks, Risk Data Providers, Observability) interacting with the Clovis Financial Platform boundary.
+
+#### C4 Level 2 — Container Diagram
+
+![Container Diagram](diagrams/container-diagram.svg)
+
+All 7 services, 5 data stores (PostgreSQL, Redis, Kafka, ClickHouse, ScyllaDB), and infrastructure (OpenTelemetry, Grafana/Prometheus/Loki, Hangfire) with their communication patterns.
+
+#### C4 Level 3 — Component Diagram
+
+![Component Diagram](diagrams/component-diagram.svg)
+
+Internal components of Ingestion Service, Risk Engine, Ledger Service, and shared libraries with controller/service/repository boundaries.
+
+#### Kubernetes Deployment
+
+![Deployment Diagram](diagrams/deployment.svg)
+
+K8s cluster with namespaces, services, HPA/KEDA autoscaling rules, and observability stack.
+
+#### Sequence: Synchronous Checkout
+
+![Checkout Sequence Diagram](diagrams/sequence-checkout.svg)
+
+End-to-end checkout flow: idempotency check → parallel risk evaluation → ACID ledger commit → async outbox event publishing.
+
+#### Sequence: EOD Settlement Reconciliation
+
+![Settlement Sequence Diagram](diagrams/sequence-settlement.svg)
+
+End-of-day settlement: Hangfire trigger → partitioned batch processing → MassTransit saga orchestration → tenant settlement reconciliation.
+
+#### Conceptual Diagrams
+
+| Diagram | Description | Blog Post |
+|---------|-------------|-----------|
+| ![Little's Law](diagrams/littles-law.svg) | L = λ × W queueing theory model | [Series 4 · Part 2](series-4-performance-lab/02-littles-law-usl.md) |
+| ![USL Curve](diagrams/usl-curve.svg) | Universal Scalability Law with peak & retrograde regions | [Series 4 · Part 2](series-4-performance-lab/02-littles-law-usl.md) |
+| ![Idempotency State Machine](diagrams/idempotency-state-machine.svg) | Redis Lua SET NX PX state transitions | [Series 1 · Part 6](series-1-building-microservices/06-idempotency-at-the-edge.md) |
+| ![Transactional Outbox](diagrams/transactional-outbox.svg) | Zero dual-write outbox flow | [Series 1 · Part 7](series-1-building-microservices/07-transactional-outbox.md) |
+| ![Structured Concurrency](diagrams/structured-concurrency.svg) | Deadline-bounded parallel execution | [Series 3 · Part 1](series-3-dotnet10-deep-dive/01-virtual-threads-equivalent.md) |
+| ![Channel Backpressure](diagrams/channel-backpressure.svg) | Bounded Channel<T> with backpressure | [Series 3 · Part 1](series-3-dotnet10-deep-dive/01-virtual-threads-equivalent.md) |
+| ![Two-Tier Cache](diagrams/two-tier-cache.svg) | L1 MemoryCache → L2 Redis → Pub/Sub invalidation | [Series 1 · Part 5](series-1-building-microservices/05-two-tier-cache.md) |
+| ![Circuit Breaker](diagrams/circuit-breaker.svg) | CLOSED → OPEN → HALF-OPEN states | [Series 1 · Part 4](series-1-building-microservices/04-resilience-patterns.md) |
+| ![Latency Budget](diagrams/latency-budget.svg) | 15ms P99 pipeline decomposition | [Series 2 · Part 2](series-2-fintech-architecture/02-latency-budgets.md) |
+
+#### Source Files
+
+All diagrams are version-controlled as PlantUML (`.puml`) and Mermaid (`.mmd`) source files in [`docs/diagrams/`](docs/diagrams/). Regenerate SVGs with:
+
+```bash
+# PlantUML → SVG
+plantuml -tsvg docs/diagrams/*.puml
+
+# Mermaid → SVG
+mmdc -i docs/diagrams/data-flow.mmd -o docs/diagrams/data-flow.svg
+```
+
+See [`docs/diagrams/README.md`](docs/diagrams/README.md) for the full diagram catalog and rendering instructions.
 
 ---
 

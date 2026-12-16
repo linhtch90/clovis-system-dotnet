@@ -111,3 +111,20 @@ dotnet build -c Release && dotnet test -c Release --filter "FullyQualifiedName!~
 - Do not commit unless explicitly asked by the user.
 - Run build + tests + architecture tests before reporting completion.
 - Update documentation (README, docs, blog) when changing public APIs or architecture.
+
+## AI Agent Skills
+
+The following skills are available in `.kilo/skills/` to help agents work effectively with this repository:
+
+| Skill | File | Purpose |
+|-------|------|---------|
+| Build, Test, Verify | `.kilo/skills/dotnet-build-test.md` | Build solution, run tests, run architecture governance |
+| Diagram Generation | `.kilo/skills/diagram-generation.md` | Create/edit PlantUML diagrams, generate SVGs |
+| Blog Writing | `.kilo/skills/blog-writing.md` | Write research-quality blog posts with diagrams |
+| Architecture Governance | `.kilo/skills/architecture-governance.md` | Understand and follow NetArchTest rules |
+
+When working on this repository, load the relevant skill before starting a task:
+- Build/test work → load `dotnet-build-test`
+- Diagram work → load `diagram-generation`
+- Blog/documentation → load `blog-writing`
+- New service/library → load `architecture-governance`

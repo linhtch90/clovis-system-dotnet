@@ -1,0 +1,50 @@
+@startuml
+title Transactional Outbox — Zero Dual-Write
+
+skinparam component {
+    BackgroundColor<<Service>> #E8F8E8
+    BorderColor<<Service>> #27AE60
+    BackgroundColor<<Txn>> #E8F6F3
+    BorderColor<<Txn>> #1ABC9C
+    BackgroundColor<<Broker>> #EBF5FB
+    BorderColor<<Broker>> #3498DB
+    BackgroundColor<<DLQ>> #FADBD8
+    BorderColor<<DLQ>> #E74C3C
+}
+
+rectangle "LedgerService\n(Business Logic)" as Ledger <<Service>>
+
+package "Single ACID Transaction" as Txn <<Txn>> {
+    rectangle "UPDATE accounts\n(balance adjustment)"
+    rectangle "INSERT ledger_entries\n(double-entry)"
+    rectangle "INSERT outbox_events\n(staged event)"
+}
+
+rectangle "Outbox Relay Worker\n(BACKGROUND SERVICE)" as Relay <<Service>>
+rectangle "Kafka\n(acks=all, idempotent producer)" as Kafka <<Broker>>
+rectangle "Dead Letter Queue\n(max retries exceeded)" as DLQ <<DLQ>>
+rectangle "StreamProcessor\n(Idempotent consumer)" as StreamProc <<Service>>
+
+Ledger --> Txn : All or nothing
+Txn --> Relay : Poll unpublished events
+Relay --> Kafka : Publish (FOR UPDATE SKIP LOCKED)
+Kafka --> StreamProc : Consume
+Relay ..> DLQ : Move after max retries
+
+note right of Txn
+  Business data and outbox event
+  committed atomically. If DB
+  commits, event is durable. If
+  DB rolls back, no event exists.
+  Zero dual-write risk.
+end note
+
+note right of Relay
+  Polls outbox_events where
+  published_at IS NULL using
+  FOR UPDATE SKIP LOCKED —
+  no blocking between worker
+  instances.
+end note
+
+@enduml

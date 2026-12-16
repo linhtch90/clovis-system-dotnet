@@ -1,0 +1,57 @@
+@startuml
+title Circuit Breaker — State Transitions
+
+skinparam state {
+    BackgroundColor<<Closed>> #E8F8E8
+    BorderColor<<Closed>> #27AE60
+    BackgroundColor<<Open>> #FADBD8
+    BorderColor<<Open>> #E74C3C
+    BackgroundColor<<HalfOpen>> #FCF3CF
+    BorderColor<<HalfOpen>> #E67E22
+}
+
+[*] --> Closed
+
+state "CLOSED" as Closed <<Closed>> {
+    Requests pass through
+    Count failures
+    Threshold reached
+}
+
+state "OPEN" as Open <<Open>> {
+    Fail fast — return fallback
+    No calls to protected resource
+    Reset timer running
+}
+
+state "HALF-OPEN" as HalfOpen <<HalfOpen>> {
+    Allow limited trial requests
+    Success → close
+    Failure → reopen
+}
+
+Closed --> Open : Failure threshold\nσ × (N−1) exceeded
+Open --> HalfOpen : Reset timeout\nexpired
+HalfOpen --> Closed : Trial requests\nall succeed
+HalfOpen --> Open : Any trial\nrequest fails
+
+note right of Closed
+  Normal operation.
+  Requests flow to protected
+  resource. Failures counted.
+end note
+
+note right of Open
+  Circuit tripped. Calls fail
+  immediately without invoking
+  protected resource. Fallback
+  returned to caller.
+end note
+
+note right of HalfOpen
+  Recovery testing. Limited
+  requests allowed through to
+  test if service recovered.
+end note
+
+@enduml

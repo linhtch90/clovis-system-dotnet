@@ -1,0 +1,46 @@
+@startuml
+title Universal Scalability Law — USL
+
+skinparam component {
+    BackgroundColor<<Region>> #ECF0F1
+    BorderColor<<Component>> #34495E
+    BackgroundColor<<Peak>> #E8F8E8
+    BorderColor<<Peak>> #27AE60
+    BackgroundColor<<Retrograde>> #FADBD8
+    BorderColor<<Retrograde>> #E74C3C
+}
+
+rectangle "C(N) = N / (1 + σ(N−1) + κN(N−1))" as Formula
+
+package "Scaling Regions" {
+    rectangle "Linear Scaling\n(Low N)" as Linear <<Region>>
+    rectangle "Diminishing Returns\n(Medium N)" as Diminishing <<Region>>
+    rectangle "Peak Capacity\n(N* = √((1−σ)/κ))" as Peak <<Peak>>
+    rectangle "Retrograde\n(High N — throughput drops)" as Retrograde <<Retrograde>>
+}
+
+Formula --> Linear
+Linear --> Diminishing
+Diminishing --> Peak
+Peak --> Retrograde
+
+note right of Linear
+  Adding workers increases
+  capacity proportionally.
+  Contention (σ) and coherency
+  (κ) overhead negligible.
+end note
+
+note right of Peak
+  Optimal concurrency N*.
+  Beyond this, adding workers
+  reduces total capacity.
+end note
+
+note right of Retrograde
+  Coherency overhead (cache
+  invalidation, lock contention)
+  exceeds useful work.
+end note
+
+@enduml

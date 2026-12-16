@@ -1,0 +1,71 @@
+@startuml
+title Idempotency State Machine — Redis Lua SET NX PX
+
+skinparam state {
+    BackgroundColor<<NotExists>> #ECF0F1
+    BorderColor<<NotExists>> #34495E
+    BackgroundColor<<InProgress>> #FDEBD0
+    BorderColor<<InProgress>> #E67E22
+    BackgroundColor<<Success>> #E8F6F3
+    BorderColor<<Success>> #1ABC9C
+    BackgroundColor<<Receipt>> #EAF2F8
+    BorderColor<<Receipt>> #3498DB
+}
+
+[*] --> NotExists
+
+state "NOT EXISTS" as NotExists <<NotExists>> {
+    Key never seen or expired
+    First request processes
+}
+
+state "IN_PROGRESS" as InProgress <<InProgress>> {
+    Request being processed
+    5-minute TTL
+    Duplicate → 409 Conflict
+}
+
+state "SUCCESS" as Success <<Success>> {
+    Request completed
+    Receipt cached (24hr TTL)
+    Replay returns cached receipt
+}
+
+state "RECEIPT" as Receipt <<Receipt>> {
+    Idempotent replay
+    Return cached receipt
+    200 OK
+}
+
+NotExists --> InProgress : SET NX PX\n(key acquired)
+InProgress --> Success : Complete()\n(receipt stored)
+InProgress --> NotExists : 5-minute TTL\nexpires (crashed)
+Success --> Receipt : Client retries\nsame Idempotency-Key
+Receipt --> Receipt : Subsequent retries\nreturn cached receipt
+InProgress --> Receipt : In-flight retry\n→ 409 Conflict
+
+note right of NotExists
+  First request for this key.
+  SET NX PX atomically reserves
+  the key. Processing begins.
+end note
+
+note right of InProgress
+  Key reserved, processing not
+  complete. Duplicate requests
+  get 409 Conflict (in-flight).
+end note
+
+note right of Success
+  Processing complete. Receipt
+  cached with 24-hour TTL for
+  idempotent replay.
+end note
+
+note right of Receipt
+  Client retries with same key.
+  Cached receipt returned —
+  no duplicate processing.
+end note
+
+@enduml
