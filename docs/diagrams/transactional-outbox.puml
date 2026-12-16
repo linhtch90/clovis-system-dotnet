@@ -1,29 +1,17 @@
 @startuml
-title Transactional Outbox — Zero Dual-Write
+title Transactional Outbox - Zero Dual-Write
 
-skinparam component {
-    BackgroundColor<<Service>> #E8F8E8
-    BorderColor<<Service>> #27AE60
-    BackgroundColor<<Txn>> #E8F6F3
-    BorderColor<<Txn>> #1ABC9C
-    BackgroundColor<<Broker>> #EBF5FB
-    BorderColor<<Broker>> #3498DB
-    BackgroundColor<<DLQ>> #FADBD8
-    BorderColor<<DLQ>> #E74C3C
-}
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
 
-rectangle "LedgerService\n(Business Logic)" as Ledger <<Service>>
+rectangle Ledger as "Ledger Service\n(Business Logic)" #E8F8E8
 
-package "Single ACID Transaction" as Txn <<Txn>> {
-    rectangle "UPDATE accounts\n(balance adjustment)"
-    rectangle "INSERT ledger_entries\n(double-entry)"
-    rectangle "INSERT outbox_events\n(staged event)"
-}
+rectangle Txn as "Single ACID Transaction\n- UPDATE accounts (balance adjustment)\n- INSERT ledger_entries (double-entry)\n- INSERT outbox_events (staged event)" #E8F6F3
 
-rectangle "Outbox Relay Worker\n(BACKGROUND SERVICE)" as Relay <<Service>>
-rectangle "Kafka\n(acks=all, idempotent producer)" as Kafka <<Broker>>
-rectangle "Dead Letter Queue\n(max retries exceeded)" as DLQ <<DLQ>>
-rectangle "StreamProcessor\n(Idempotent consumer)" as StreamProc <<Service>>
+rectangle Relay as "Outbox Relay Worker\n(Background Service)" #E8F8E8
+queue Kafka as "Kafka\n(acks=all, idempotent producer)" #EBF5FB
+rectangle DLQ as "Dead Letter Queue\n(max retries exceeded)" #FADBD8
+rectangle StreamProc as "StreamProcessor\n(Idempotent consumer)" #E8F8E8
 
 Ledger --> Txn : All or nothing
 Txn --> Relay : Poll unpublished events
@@ -42,9 +30,8 @@ end note
 note right of Relay
   Polls outbox_events where
   published_at IS NULL using
-  FOR UPDATE SKIP LOCKED —
-  no blocking between worker
-  instances.
+  FOR UPDATE SKIP LOCKED - no
+  blocking between worker instances.
 end note
 
 @enduml

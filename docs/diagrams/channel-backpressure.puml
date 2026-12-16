@@ -1,23 +1,21 @@
 @startuml
-title Channel<T> — Backpressure & Micro-Batching
+title Channel<T> - Backpressure and Micro-Batching
 
-skinparam component {
-    BackgroundColor<<Producer>> #E8F8E8
-    BorderColor<<Producer>> #27AE60
-    BackgroundColor<<Channel>> #EBF5FB
-    BorderColor<<Channel>> #3498DB
-    BackgroundColor<<Consumer>> #EAF2F8
-    BorderColor<<Consumer>> #3498DB
-    BackgroundColor<<Full>> #FADBD8
-    BorderColor<<Full>> #E74C3C
-}
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
 
-rectangle "Producer\n(Kafka consumer / HTTP handler)" as Producer <<Producer>>
-rectangle "Channel<T>\n(Bounded: 1000 items)\nFullMode: Wait (backpressure)" as Channel <<Channel>>
-rectangle "Consumer\n(Micro-batch loop)" as Consumer <<Consumer>>
+rectangle Producer as "Producer\n(Kafka consumer / HTTP handler)\nWriter.WriteAsync()" #E8F8E8
+rectangle Channel as "Channel<T>\n(Bounded: 1000 items)\nFullMode: Wait (backpressure)" #EBF5FB
+rectangle Consumer as "Consumer\n(Micro-batch loop)\nReader.ReadAsync(batch)" #EAF2F8
+rectangle FullState as "Channel FULL\nProducer blocks\n(backpressure)" #FADBD8
+rectangle Batch as "Micro-Batch Assembly\nBatchSize = 100 items\nor BatchTimeout = 50ms\n-> Single downstream call" #ECF0F1
 
 Producer --> Channel : WriteAsync(item)
 Channel --> Consumer : ReadAsync(batch)
+Channel ..> FullState : Buffer exhausted
+FullState ..> Channel : Consumer reads\nProducer unblocks
+Channel --> Batch : Items accumulate
+Batch --> Consumer : Deliver batch
 
 note right of Producer
   Produces items into channel.
@@ -28,8 +26,8 @@ end note
 note right of Channel
   Bounded buffer with configurable
   capacity. FullMode=Wait ensures
-  producers cannot outpace consumers
-  and exhaust memory.
+  producers cannot outpace
+  consumers and exhaust memory.
 end note
 
 note right of Consumer
@@ -37,9 +35,5 @@ note right of Consumer
   (BatchSize or BatchTimeout).
   Single downstream call per batch.
 end note
-
-rectangle "Channel FULL" as FullState <<Full>>
-Channel ..> FullState : Buffer exhausted\nproducer blocks
-FullState ..> Channel : Consumer reads\nproducer unblocks
 
 @enduml

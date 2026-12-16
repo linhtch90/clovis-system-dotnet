@@ -1,48 +1,28 @@
 @startuml
-title Idempotency State Machine — Redis Lua SET NX PX
+title Idempotency State Machine - Redis Lua SET NX PX
 
-skinparam state {
-    BackgroundColor<<NotExists>> #ECF0F1
-    BorderColor<<NotExists>> #34495E
-    BackgroundColor<<InProgress>> #FDEBD0
-    BorderColor<<InProgress>> #E67E22
-    BackgroundColor<<Success>> #E8F6F3
-    BorderColor<<Success>> #1ABC9C
-    BackgroundColor<<Receipt>> #EAF2F8
-    BorderColor<<Receipt>> #3498DB
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam rectangle {
+    BackgroundColor #ECF0F1
+    BorderColor #34495E
+    FontColor #2C3E50
 }
 
-[*] --> NotExists
+rectangle Start as "[*]" #ECF0F1
 
-state "NOT EXISTS" as NotExists <<NotExists>> {
-    Key never seen or expired
-    First request processes
-}
+rectangle NotExists as "NOT EXISTS\nKey never seen or expired\nFirst request processes" #ECF0F1
+rectangle InProgress as "IN_PROGRESS\nRequest being processed\n5-minute TTL\nDuplicate -> 409 Conflict" #FDEBD0
+rectangle Success as "SUCCESS\nRequest completed\nReceipt cached (24hr TTL)\nReplay returns cached receipt" #E8F6F3
+rectangle Receipt as "RECEIPT\nIdempotent replay\nReturn cached receipt\n200 OK" #EAF2F8
 
-state "IN_PROGRESS" as InProgress <<InProgress>> {
-    Request being processed
-    5-minute TTL
-    Duplicate → 409 Conflict
-}
-
-state "SUCCESS" as Success <<Success>> {
-    Request completed
-    Receipt cached (24hr TTL)
-    Replay returns cached receipt
-}
-
-state "RECEIPT" as Receipt <<Receipt>> {
-    Idempotent replay
-    Return cached receipt
-    200 OK
-}
-
+Start --> NotExists
 NotExists --> InProgress : SET NX PX\n(key acquired)
 InProgress --> Success : Complete()\n(receipt stored)
 InProgress --> NotExists : 5-minute TTL\nexpires (crashed)
 Success --> Receipt : Client retries\nsame Idempotency-Key
 Receipt --> Receipt : Subsequent retries\nreturn cached receipt
-InProgress --> Receipt : In-flight retry\n→ 409 Conflict
+InProgress --> Receipt : In-flight retry\n-> 409 Conflict
 
 note right of NotExists
   First request for this key.
@@ -64,8 +44,8 @@ end note
 
 note right of Receipt
   Client retries with same key.
-  Cached receipt returned —
-  no duplicate processing.
+  Cached receipt returned - no
+  duplicate processing.
 end note
 
 @enduml

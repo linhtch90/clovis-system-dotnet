@@ -1,50 +1,57 @@
 @startuml
-title Latency Budget — 15ms P99 Decomposition
+title Latency Budget - 15ms P99 Decomposition
 
-skinparam component {
-    BackgroundColor<<Component>> #ECF0F1
-    BorderColor<<Component>> #34495E
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam rectangle {
+    BackgroundColor #ECF0F1
+    BorderColor #34495E
+    FontColor #2C3E50
 }
 
-package "Checkout Pipeline (15ms P99)" {
-    rectangle "Edge Gateway\n(Rate Limit, Auth)\n0.5ms" as Edge <<Component>>
-    rectangle "Idempotency\n(Lua SET NX PX)\n1ms" as Idem <<Component>>
-    rectangle "Risk Engine\n(3 parallel checks)\n5ms" as Risk <<Component>>
-    rectangle "Ledger\n(ACID commit + outbox)\n8ms" as Ledger <<Component>>
-    rectangle "Network + Serialization\nBuffer\n0.5ms" as Buffer <<Component>>
-}
+rectangle Edge as "Edge Gateway\n(Rate Limit, Auth)\n0.5ms"
+rectangle Idem as "Idempotency\n(Lua SET NX PX)\n1ms"
+rectangle Risk as "Risk Engine\n(3 parallel checks)\n5ms"
+rectangle Ledger as "Ledger\n(ACID commit + outbox)\n8ms"
+rectangle Buffer as "Network + Serialization\nBuffer\n0.5ms"
 
 Edge --> Idem : HTTP internal
 Idem --> Risk : HTTP internal
 Risk --> Ledger : HTTP internal
 
 note right of Edge
-  0.5ms — YARP routing,
+  0.5ms - YARP routing,
   Lua token-bucket rate limit,
   auth header validation.
 end note
 
 note right of Idem
-  1ms — Redis Lua SET NX PX,
+  1ms - Redis Lua SET NX PX,
   idempotency barrier check.
 end note
 
 note right of Risk
-  5ms — StructuredTaskScope,
+  5ms - StructuredTaskScope,
   3 parallel risk checks with
   25ms deadline.
 end note
 
 note right of Ledger
-  8ms — EF Core optimistic lock,
+  8ms - EF Core optimistic lock,
   double-entry ledger entries,
   outbox event staged in same txn.
 end note
 
 note right of Buffer
-  0.5ms — HTTP serialization,
+  0.5ms - HTTP serialization,
   network round-trip overhead,
   GC pauses.
+end note
+
+note bottom of Edge
+  Total: 15.0ms P99 target
+  Buffer: 0.5ms for network +
+  serialization overhead
 end note
 
 @enduml

@@ -1,88 +1,64 @@
 @startuml
-!define RECTANGLE class
+title Clovis System - Component Diagram (Ingestion, Risk, Ledger)
 
-title Clovis System - C4 Level 3: Component Diagram (Ingestion & Ledger)
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
 
-' Styling
-skinparam component {
-    BackgroundColor<<controller>> #E8F8E8
-    BorderColor<<controller>> #27AE60
-    BackgroundColor<<service>> #EBF5FB
-    BorderColor<<service>> #3498DB
-    BackgroundColor<<repo>> #FEF9E7
-    BorderColor<<repo>> #F39C12
-}
+rectangle "TransactionsController" as TC #E8F8E8
+rectangle "IngestionOrchestrationUseCase" as IOU #EBF5FB
+rectangle "RedisIdempotencyService" as RIS #EBF5FB
+rectangle "ITransactionalOutboxPublisher" as IOP #EBF5FB
 
-package "Ingestion Service" {
-    [TransactionsController] <<controller>>
-    [IngestionOrchestrationUseCase] <<service>>
-    [RedisIdempotencyService] <<service>>
-    [ITransactionalOutboxPublisher] <<service>>
-}
+rectangle "RiskController" as RC #E8F8E8
+rectangle "ParallelRiskEvaluationService" as PRES #EBF5FB
+rectangle "StructuredTaskScope" as STS #EBF5FB
+rectangle "VelocityCheckService" as VCS #EBF5FB
+rectangle "RuleEngineService" as RES #EBF5FB
+rectangle "AnomalyScorerService" as ASS #EBF5FB
 
-package "Risk Engine" {
-    [RiskController] <<controller>>
-    [ParallelRiskEvaluationService] <<service>>
-    [StructuredTaskScope] <<service>>
-    [VelocityCheckService] <<service>>
-    [RuleEngineService] <<service>>
-    [AnomalyScorerService] <<service>>
-}
+rectangle "LedgerController" as LC #E8F8E8
+rectangle "LedgerCommandService" as LCS #EBF5FB
+database LedgerDbContext as "LedgerDbContext" #FEF9E7
+rectangle "ITransactionalOutboxPublisher" as IOP2 #EBF5FB
 
-package "Ledger Service" {
-    [LedgerController] <<controller>>
-    [LedgerCommandService] <<service>>
-    [LedgerDbContext] <<repo>>
-    [ITransactionalOutboxPublisher] <<service>>
-}
+rectangle "Clovis.Common.Domain" as Domain #ECF0F1
+rectangle "Clovis.Observability" as Observability #ECF0F1
+rectangle "Clovis.Caching" as Caching #ECF0F1
+rectangle "Clovis.Outbox" as Outbox #ECF0F1
 
-package "Shared Libraries" {
-    [Clovis.Common.Domain] as Domain
-    [Clovis.Observability] as Observability
-    [Clovis.Caching] as Caching
-    [Clovis.Outbox] as Outbox
-}
+database Redis as "Redis" #EBF5FB
+database Postgres as "PostgreSQL" #FEF9E7
+queue Kafka as "Kafka" #FADBD8
+rectangle "HttpClient" as HttpClient #EBF5FB
 
-package "Infrastructure" {
-    [Redis] as Redis
-    [PostgreSQL] as Postgres
-    [Kafka] as Kafka
-    [HttpClient] as HttpClient
-}
+TC --> IOU : ProcessTransaction()
+IOU --> RIS : TryAcquire() / Complete()
+IOU --> HttpClient : POST /risk/evaluate
+IOU --> HttpClient : POST /ledger/entries
+IOU --> IOP : Publish()
 
-' Ingestion Flow
-TransactionsController --> IngestionOrchestrationUseCase : ProcessTransaction()
-IngestionOrchestrationUseCase --> RedisIdempotencyService : TryAcquire()/Complete()
-IngestionOrchestrationUseCase --> HttpClient : POST /risk/evaluate
-IngestionOrchestrationUseCase --> HttpClient : POST /ledger/entries
-IngestionOrchestrationUseCase --> ITransactionalOutboxPublisher : Publish()
+HttpClient --> RC : POST /risk/evaluate
+RC --> PRES : Evaluate()
+PRES --> STS : RunAllAsync(3 tasks)
+STS --> VCS : CheckVelocity()
+STS --> RES : CheckRules()
+STS --> ASS : CheckAnomaly()
 
-' Risk Engine Flow
-HttpClient --> RiskController : POST /risk/evaluate
-RiskController --> ParallelRiskEvaluationService : Evaluate()
-ParallelRiskEvaluationService --> StructuredTaskScope : RunAllAsync(3 tasks)
-StructuredTaskScope --> VelocityCheckService : CheckVelocity()
-StructuredTaskScope --> RuleEngineService : CheckRules()
-StructuredTaskScope --> AnomalyScorerService : CheckAnomaly()
+HttpClient --> LC : POST /ledger/entries
+LC --> LCS : ProcessTransaction()
+LCS --> LedgerDbContext : SaveChanges()
+LCS --> IOP2 : Publish()
 
-' Ledger Flow
-HttpClient --> LedgerController : POST /ledger/entries
-LedgerController --> LedgerCommandService : ProcessTransaction()
-LedgerCommandService --> LedgerDbContext : SaveChanges()
-LedgerCommandService --> ITransactionalOutboxPublisher : Publish()
-
-' Shared Dependencies
-RedisIdempotencyService --> Redis : Lua SET NX PX
-VelocityCheckService --> Redis : SortedSet (velocity)
-RuleEngineService --> Caching : MemoryCache (L1)
+RIS --> Redis : Lua SET NX PX
+VCS --> Redis : SortedSet (velocity)
+RES --> Caching : MemoryCache (L1)
 Caching --> Redis : StackExchange.Redis (L2)
 Outbox --> Postgres : EF Core Transaction
 Outbox --> Kafka : MassTransit Producer
 HttpClient --> Observability : CorrelationPropagationHandler
 
-' Domain Usage
-IngestionOrchestrationUseCase --> Domain : TransactionCommand, Receipt
-ParallelRiskEvaluationService --> Domain : RiskDecision, RiskEvaluationRequest
-LedgerCommandService --> Domain : LedgerEntry, TransactionStatus
+IOU --> Domain : TransactionCommand, Receipt
+PRES --> Domain : RiskDecision, RiskEvaluationRequest
+LCS --> Domain : LedgerEntry, TransactionStatus
 
 @enduml

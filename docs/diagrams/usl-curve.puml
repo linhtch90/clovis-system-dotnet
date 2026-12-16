@@ -1,23 +1,20 @@
 @startuml
-title Universal Scalability Law — USL
+title Universal Scalability Law - USL
 
-skinparam component {
-    BackgroundColor<<Region>> #ECF0F1
-    BorderColor<<Component>> #34495E
-    BackgroundColor<<Peak>> #E8F8E8
-    BorderColor<<Peak>> #27AE60
-    BackgroundColor<<Retrograde>> #FADBD8
-    BorderColor<<Retrograde>> #E74C3C
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam rectangle {
+    BackgroundColor #ECF0F1
+    BorderColor #34495E
+    FontColor #2C3E50
 }
 
-rectangle "C(N) = N / (1 + σ(N−1) + κN(N−1))" as Formula
+rectangle Formula as "C(N) = N / (1 + sigma(N-1) + kappa N(N-1))"
 
-package "Scaling Regions" {
-    rectangle "Linear Scaling\n(Low N)" as Linear <<Region>>
-    rectangle "Diminishing Returns\n(Medium N)" as Diminishing <<Region>>
-    rectangle "Peak Capacity\n(N* = √((1−σ)/κ))" as Peak <<Peak>>
-    rectangle "Retrograde\n(High N — throughput drops)" as Retrograde <<Retrograde>>
-}
+rectangle Linear as "Linear Scaling\n(Low N)" #E8F8E8
+rectangle Diminishing as "Diminishing Returns\n(Medium N)" #FCF3CF
+rectangle Peak as "Peak Capacity\n(N* = sqrt((1-sigma)/kappa))" #E8F6F3
+rectangle Retrograde as "Retrograde\n(High N - throughput drops)" #FADBD8
 
 Formula --> Linear
 Linear --> Diminishing
@@ -25,16 +22,16 @@ Diminishing --> Peak
 Peak --> Retrograde
 
 note right of Linear
-  Adding workers increases
-  capacity proportionally.
-  Contention (σ) and coherency
-  (κ) overhead negligible.
+  Adding workers increases capacity
+  proportionally. Contention (sigma)
+  and coherency (kappa) overhead
+  negligible.
 end note
 
 note right of Peak
-  Optimal concurrency N*.
-  Beyond this, adding workers
-  reduces total capacity.
+  Optimal concurrency N*. Beyond
+  this, adding workers reduces
+  total capacity.
 end note
 
 note right of Retrograde

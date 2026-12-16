@@ -1,81 +1,67 @@
 @startuml
 title Clovis System - Kubernetes Deployment
 
-node "Kubernetes Cluster" {
-    namespace "clovis-system" {
-        namespace "ingress-nginx" {
-            [Ingress Controller] as Ingress
-        }
-        
-        namespace "monitoring" {
-            [Prometheus] as Prometheus
-            [Grafana] as Grafana
-            [Loki] as Loki
-            [OTel Collector] as OTEL
-        }
-        
-        package "Services" {
-            [Edge Gateway\nDeployment: 3-100 replicas\nHPA: CPU 70%, RPS 1000] as EdgeGateway
-            [Ingestion Service\nDeployment: 3-50 replicas\nHPA: CPU 70%, RPS 500] as Ingestion
-            [Risk Engine\nDeployment: 3-50 replicas\nHPA: CPU 70%, RPS 500] as RiskEngine
-            [Ledger Service\nDeployment: 3-50 replicas\nHPA: CPU 70%, RPS 500] as Ledger
-            [Stream Processor\nDeployment: 3-64 replicas\nKEDA: Kafka Lag > 1000] as StreamProc
-            [Query Service\nDeployment: 3-20 replicas\nHPA: CPU 70%, RPS 200] as QuerySvc
-            [Batch Processor\nDeployment: 1-16 replicas\nKEDA: Pending Items > 10K] as BatchProc
-        }
-        
-        package "Infrastructure" {
-            [PostgreSQL 17\nStatefulSet: 3 replicas\nPatroni HA] as Postgres
-            [Redis 8/Valkey\nCluster: 6 nodes\nSentinel HA] as Redis
-            [Kafka 3.9 KRaft\nStrimzi Operator: 3 brokers] as Kafka
-            [ClickHouse 24.8\nStatefulSet: 3 replicas\nKeeper: 3 nodes] as ClickHouse
-            [ScyllaDB 6.2\nCluster: 3 nodes\nRack-aware] as ScyllaDB
-        }
-    }
-}
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
 
-node "External" {
-    [Client Apps] as Client
-    [Payment Networks] as PaymentNet
-    [Risk Providers] as RiskProv
-}
+rectangle ClientApps as "Client Apps" #E8F4FD
+rectangle PaymentNet as "Payment Networks" #FDEBD0
+rectangle RiskProv as "Risk Providers" #FDEBD0
 
-' Connections
-Client --> Ingress : HTTPS/443
-Ingress --> EdgeGateway : HTTP/8080
-EdgeGateway --> Ingestion : HTTP/8081
-Ingestion --> RiskEngine : HTTP/8082
-Ingestion --> Ledger : HTTP/8083
-Ledger --> Postgres : TCP/5432
-Ingestion --> Redis : TCP/6379
-RiskEngine --> Redis : TCP/6379
-Ledger --> Kafka : TCP/9092
-Kafka --> StreamProc : TCP/9092
-StreamProc --> ClickHouse : HTTP/8123
-StreamProc --> ScyllaDB : TCP/9042
-StreamProc --> Redis : TCP/6379
-QuerySvc --> ClickHouse : HTTP/8123
-QuerySvc --> ScyllaDB : TCP/9042
-QuerySvc --> Redis : TCP/6379
-BatchProc --> Postgres : TCP/5432
-BatchProc --> Kafka : TCP/9092
-BatchProc --> Hangfire : HTTP/8086
+rectangle "Ingress Controller" as Ingress #E8F8E8
 
-' Observability
-EdgeGateway ..> OTEL : OTLP/4317
-Ingestion ..> OTEL : OTLP/4317
-RiskEngine ..> OTEL : OTLP/4317
-Ledger ..> OTEL : OTLP/4317
-StreamProc ..> OTEL : OTLP/4317
-QuerySvc ..> OTEL : OTLP/4317
-BatchProc ..> OTEL : OTLP/4317
+rectangle Prometheus as "Prometheus" #E8F8E8
+rectangle Grafana as "Grafana" #E8F8E8
+rectangle Loki as "Loki" #E8F8E8
+rectangle OTEL as "OTel Collector" #E8F8E8
+
+rectangle EdgeGateway as "Edge Gateway\nDeployment: 3-100 replicas\nHPA: CPU 70%, RPS 1000" #E8F8E8
+rectangle Ingestion as "Ingestion Service\nDeployment: 3-50 replicas\nHPA: CPU 70%, RPS 500" #E8F8E8
+rectangle RiskEngine as "Risk Engine\nDeployment: 3-50 replicas\nHPA: CPU 70%, RPS 500" #E8F8E8
+rectangle Ledger as "Ledger Service\nDeployment: 3-50 replicas\nHPA: CPU 70%, RPS 500" #E8F8E8
+rectangle StreamProc as "Stream Processor\nDeployment: 3-64 replicas\nKEDA: Kafka Lag > 1000" #E8F8E8
+rectangle QuerySvc as "Query Service\nDeployment: 3-20 replicas\nHPA: CPU 70%, RPS 200" #E8F8E8
+rectangle BatchProc as "Batch Processor\nDeployment: 1-16 replicas\nKEDA: Pending Items > 10K" #E8F8E8
+
+database Postgres as "PostgreSQL 17\nStatefulSet: 3 replicas\nPatroni HA" #FEF9E7
+database Redis as "Redis 8 / Valkey\nCluster: 6 nodes\nSentinel HA" #EBF5FB
+queue Kafka as "Kafka 3.9 KRaft\nStrimzi Operator: 3 brokers" #FADBD8
+database ClickHouse as "ClickHouse 24.8\nStatefulSet: 3 replicas\nKeeper: 3 nodes" #FEF9E7
+database ScyllaDB as "ScyllaDB 6.2\nCluster: 3 nodes\nRack-aware" #FEF9E7
+
+ClientApps --> Ingress : HTTPS / 443
+Ingress --> EdgeGateway : HTTP / 8080
+EdgeGateway --> Ingestion : HTTP / 8081
+Ingestion --> RiskEngine : HTTP / 8082
+Ingestion --> Ledger : HTTP / 8083
+Ledger --> Postgres : TCP / 5432
+Ingestion --> Redis : TCP / 6379
+RiskEngine --> Redis : TCP / 6379
+Ledger --> Kafka : TCP / 9092
+Kafka --> StreamProc : TCP / 9092
+StreamProc --> ClickHouse : HTTP / 8123
+StreamProc --> ScyllaDB : TCP / 9042
+StreamProc --> Redis : TCP / 6379
+QuerySvc --> ClickHouse : HTTP / 8123
+QuerySvc --> ScyllaDB : TCP / 9042
+QuerySvc --> Redis : TCP / 6379
+BatchProc --> Postgres : TCP / 5432
+BatchProc --> Kafka : TCP / 9092
+BatchProc --> HangfireDash : HTTP / 8086
+
+EdgeGateway ..> OTEL : OTLP / 4317
+Ingestion ..> OTEL : OTLP / 4317
+RiskEngine ..> OTEL : OTLP / 4317
+Ledger ..> OTEL : OTLP / 4317
+StreamProc ..> OTEL : OTLP / 4317
+QuerySvc ..> OTEL : OTLP / 4317
+BatchProc ..> OTEL : OTLP / 4317
+
 OTEL --> Prometheus : Metrics
 OTEL --> Loki : Logs
-OTEL --> Tempo : Traces
 Prometheus --> Grafana : Query
 Loki --> Grafana : Query
 
-' KEDA Scaling
 Kafka -.-> StreamProc : KEDA Kafka Trigger\nlag > 1000
 Prometheus -.-> Ingestion : KEDA Prometheus Trigger\nRPS > 500
 Prometheus -.-> BatchProc : KEDA Prometheus Trigger\npending > 10K

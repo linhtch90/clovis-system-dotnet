@@ -1,34 +1,26 @@
 @startuml
-title Two-Tier Near-Cache — L1 MemoryCache + L2 Redis + Pub/Sub
+title Two-Tier Near-Cache - L1 MemoryCache + L2 Redis + Pub/Sub
 
-skinparam component {
-    BackgroundColor<<L1>> #E8F8E8
-    BorderColor<<L1>> #27AE60
-    BackgroundColor<<L2>> #EBF5FB
-    BorderColor<<L2>> #3498DB
-    BackgroundColor<<PubSub>> #FDEBD0
-    BorderColor<<PubSub>> #E67E22
-}
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
 
-rectangle "Client" as Client
+rectangle Client as "Client"
 
-rectangle "L1: MemoryCache\n(in-process, <100µs)" as L1 <<L1>>
-rectangle "L2: Redis\n(distributed, ~1-2ms)" as L2 <<L2>>
-rectangle "Redis Pub/Sub\n(Invalidation channel)" as PubSub <<PubSub>>
+rectangle L1 as "L1: MemoryCache\n(in-process, <100µs)" #E8F8E8
+rectangle L2 as "L2: Redis\n(distributed, ~1-2ms)" #EBF5FB
+rectangle PubSub as "Redis Pub/Sub\n(Invalidation channel)" #FDEBD0
 
-rectangle "Source: PostgreSQL\n(~5-10ms)" as Source
+database Source as "Source: PostgreSQL\n(~5-10ms)" #FEF9E7
 
-' Read path
 Client --> L1 : Get(key)
-L1 --> Client : HIT → return value
-L1 ..> L2 : MISS → fetch from L2
+L1 --> Client : HIT -> return value
+L1 ..> L2 : MISS -> fetch from L2
 L2 --> L1 : Return value + populate L1
-L2 ..> Source : MISS → fetch from source
+L2 ..> Source : MISS -> fetch from source
 Source --> L2 : Return value + populate L2
 
-' Write / invalidation path
-L1 ..> PubSub : Invalidate(key)\n(DELETE L1)
-L2 ..> PubSub : Invalidate(key)\n(DELETE L2 + publish)
+L1 ..> PubSub : Invalidate(key) - DELETE L1
+L2 ..> PubSub : Invalidate(key) - DELETE L2 + publish
 PubSub ..> L1 : Receive invalidation\nevict L1 entry
 
 note right of L1

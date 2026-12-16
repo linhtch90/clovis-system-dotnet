@@ -1,74 +1,57 @@
 @startuml
-!define RECTANGLE class
+title Clovis System - Container Diagram (C4 Level 2)
 
-title Clovis System - C4 Level 2: Container Diagram
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
 
-' Styling
-skinparam container {
-    BackgroundColor<<service>> #E8F8E8
-    BorderColor<<service>> #27AE60
-    BackgroundColor<<db>> #FEF9E7
-    BorderColor<<db>> #F39C12
-    BackgroundColor<<queue>> #FADBD8
-    BorderColor<<queue>> #E74C3C
-    BackgroundColor<<cache>> #EBF5FB
-    BorderColor<<cache>> #3498DB
-}
+rectangle Client as "Client" #E8F4FD
 
-' External
-actor "Client" as Client
+rectangle EdgeGateway as "Edge Gateway\nASP.NET Core 10\nPort 8080" #E8F8E8
+rectangle Ingestion as "Ingestion Service\nASP.NET Core 10\nPort 8081" #E8F8E8
+rectangle RiskEngine as "Risk Engine\nASP.NET Core 10\nPort 8082" #E8F8E8
+rectangle Ledger as "Ledger Service\nASP.NET Core 10 + EF Core 10\nPort 8083" #E8F8E8
+rectangle StreamProc as "Stream Processor\nASP.NET Core 10 + MassTransit\nPort 8084" #E8F8E8
+rectangle QuerySvc as "Query Service\nASP.NET Core 10\nPort 8085" #E8F8E8
+rectangle BatchProc as "Batch Processor\nASP.NET Core 10 + Hangfire\nPort 8086" #E8F8E8
 
-' Containers
-container "Edge Gateway\nASP.NET Core 10\nPort 8080" as EdgeGateway <<service>>
-container "Ingestion Service\nASP.NET Core 10\nPort 8081" as Ingestion <<service>>
-container "Risk Engine\nASP.NET Core 10\nPort 8082" as RiskEngine <<service>>
-container "Ledger Service\nASP.NET Core 10 + EF Core 10\nPort 8083" as Ledger <<service>>
-container "Stream Processor\nASP.NET Core 10 + MassTransit\nPort 8084" as StreamProc <<service>>
-container "Query Service\nASP.NET Core 10\nPort 8085" as QuerySvc <<service>>
-container "Batch Processor\nASP.NET Core 10 + Hangfire\nPort 8086" as BatchProc <<service>>
+database Postgres as "PostgreSQL 17\n(Ledger, Outbox, Batch)" #FEF9E7
+database Redis as "Redis 8 / Valkey\n(Cache, Rate Limit, Idempotency)" #EBF5FB
+queue Kafka as "Apache Kafka 3.9 KRaft\n(Events, DLQ)" #FADBD8
+database ClickHouse as "ClickHouse 24.8\n(OLAP Analytics)" #FEF9E7
+database ScyllaDB as "ScyllaDB 6.2\n(Time-Series Telemetry)" #FEF9E7
 
-' Data Stores
-container_db "PostgreSQL 17\n(Ledger, Outbox, Batch)" as Postgres <<db>>
-container_db "Redis 8/Valkey\n(Cache, Rate Limit, Idempotency)" as Redis <<cache>>
-container_db "Apache Kafka 3.9 KRaft\n(Events, DLQ)" as Kafka <<queue>>
-container_db "ClickHouse 24.8\n(OLAP Analytics)" as ClickHouse <<db>>
-container_db "ScyllaDB 6.2\n(Time-Series Telemetry)" as ScyllaDB <<db>>
+rectangle OTEL as "OpenTelemetry Collector\n(OTLP to Prometheus/Loki/Tempo)" #E8F8E8
+rectangle Monitoring as "Grafana + Prometheus + Loki" #E8F8E8
+rectangle HangfireDash as "Hangfire Dashboard\n(Job Management)" #E8F8E8
 
-' Infrastructure
-container "OpenTelemetry Collector\n(OTLP → Prometheus/Loki/Tempo)" as OTEL <<service>>
-container "Grafana + Prometheus + Loki" as Monitoring <<service>>
-container "Hangfire Dashboard\n(Job Management)" as Hangfire <<service>>
+Client --> EdgeGateway : HTTPS / Rate Limit, Auth
+EdgeGateway --> Ingestion : HTTP / Transaction Command
+Ingestion --> RiskEngine : HTTP / Risk Evaluation
+Ingestion --> Ledger : HTTP / Ledger Commit
+Ledger --> Postgres : ADO.NET / ACID Transactions
+Ledger --> Redis : StackExchange.Redis / Idempotency, Cache
+Ingestion --> Redis : StackExchange.Redis / Idempotency Barrier
+RiskEngine --> Redis : StackExchange.Redis / Velocity Counters
+Ledger --> Kafka : MassTransit Producer / Outbox Events
+Kafka --> StreamProc : MassTransit Consumer / ValidatedTransactionEvent
+StreamProc --> ClickHouse : HTTP / JSONEachRow Bulk Insert
+StreamProc --> ScyllaDB : CQL / UNLOGGED BATCH Insert
+StreamProc --> Redis : Pub/Sub / Cache Invalidation
+QuerySvc --> ClickHouse : HTTP / Parameterized OLAP Queries
+QuerySvc --> ScyllaDB : CQL / Prepared Telemetry Queries
+QuerySvc --> Redis : StackExchange.Redis / Near-Cache L1/L2
+BatchProc --> Postgres : EF Core / Staging, Settlements
+BatchProc --> Kafka : MassTransit Saga / EOD Orchestration
+BatchProc --> HangfireDash : Recurring Jobs / Cron Scheduling
 
-' Relationships
-Client --> EdgeGateway : HTTPS/REST\nRate Limit, Auth
-EdgeGateway --> Ingestion : HTTP/Internal\nTransaction Command
-Ingestion --> RiskEngine : HTTP/Internal\nRisk Evaluation
-Ingestion --> Ledger : HTTP/Internal\nLedger Commit
-Ledger --> Postgres : ADO.NET/EF Core\nACID Transactions
-Ledger --> Redis : StackExchange.Redis\nIdempotency, Cache
-Ingestion --> Redis : StackExchange.Redis\nIdempotency Barrier
-RiskEngine --> Redis : StackExchange.Redis\nVelocity Counters
-Ledger --> Kafka : MassTransit Producer\nOutbox Events
-Kafka --> StreamProc : MassTransit Consumer\nValidatedTransactionEvent
-StreamProc --> ClickHouse : HTTP/JSONEachRow\nBulk Insert
-StreamProc --> ScyllaDB : CQL/UNLOGGED BATCH\nTime-Series Insert
-StreamProc --> Redis : Pub/Sub\nCache Invalidation
-QuerySvc --> ClickHouse : HTTP/Parameterized\nOLAP Queries
-QuerySvc --> ScyllaDB : CQL/Prepared\nTelemetry Queries
-QuerySvc --> Redis : StackExchange.Redis\nNear-Cache (L1/L2)
-BatchProc --> Postgres : EF Core\nStaging, Settlements
-BatchProc --> Kafka : MassTransit Saga\nEOD Orchestration
-BatchProc --> Hangfire : Recurring Jobs\nCron Scheduling
+EdgeGateway ..> OTEL : OTLP Metrics, Traces, Logs
+Ingestion ..> OTEL : OTLP Metrics, Traces, Logs
+RiskEngine ..> OTEL : OTLP Metrics, Traces, Logs
+Ledger ..> OTEL : OTLP Metrics, Traces, Logs
+StreamProc ..> OTEL : OTLP Metrics, Traces, Logs
+QuerySvc ..> OTEL : OTLP Metrics, Traces, Logs
+BatchProc ..> OTEL : OTLP Metrics, Traces, Logs
 
-' Observability
-EdgeGateway ..> OTEL : OTLP Metrics/Traces/Logs
-Ingestion ..> OTEL : OTLP Metrics/Traces/Logs
-RiskEngine ..> OTEL : OTLP Metrics/Traces/Logs
-Ledger ..> OTEL : OTLP Metrics/Traces/Logs
-StreamProc ..> OTEL : OTLP Metrics/Traces/Logs
-QuerySvc ..> OTEL : OTLP Metrics/Traces/Logs
-BatchProc ..> OTEL : OTLP Metrics/Traces/Logs
-
-OTEL --> Monitoring : Prometheus/Loki/Tempo
+OTEL --> Monitoring : Prometheus, Loki, Tempo
 
 @enduml

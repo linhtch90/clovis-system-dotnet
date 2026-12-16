@@ -1,33 +1,39 @@
 @startuml
-title Structured Concurrency — Deadline Cancellation
+title Structured Concurrency - Deadline Cancellation
 
-skinparam activity {
-    BackgroundColor<<Normal>> #E8F8E8
-    BorderColor<<Normal>> #27AE60
-    BackgroundColor<<Cancelled>> #FADBD8
-    BorderColor<<Cancelled>> #E74C3C
-    BackgroundColor<<Success>> #E8F6F3
-    BorderColor<<Success>> #1ABC9C
-}
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
 
-start
+rectangle ClientReq as "Client Request\n(Deadline: 25ms)" #E8F4FD
 
-:Client Request\n(Deadline: 25ms);
-fork
-  :Task 1: Velocity Check\n(Redis, ~5ms);
-fork again
-  :Task 2: Rules Check\n(MemoryCache, ~3ms);
-fork again
-  :Task 3: Anomaly Scoring\n(Heuristic, ~8ms);
-end fork
+rectangle Scope as "StructuredTaskScope.RunAllAsync()\nLinked CancellationTokenSource\nCancelAfter(25ms)" #E8F8E8
 
-if (All tasks complete\nwithin 25ms?) then (Yes)
-  :Aggregate results → RiskDecision;
-  stop
-else (No - deadline exceeded)
-  :Cancel all in-flight tasks;
-  :Return TimeoutException;
-  stop
-endif
+rectangle Task1 as "Task 1: Velocity Check\n(Redis, ~5ms)" #EAF2F8
+rectangle Task2 as "Task 2: Rules Check\n(MemoryCache, ~3ms)" #EAF2F8
+rectangle Task3 as "Task 3: Anomaly Scoring\n(Heuristic, ~8ms)" #EAF2F8
+
+rectangle Deadline as "Deadline Exceeded (25ms)\nCancel all in-flight tasks\nReturn TimeoutException" #FADBD8
+rectangle Success as "All tasks completed\nwithin deadline\n-> Aggregate results" #E8F6F3
+
+ClientReq --> Scope : Start parallel tasks
+Scope --> Task1 : Execute
+Scope --> Task2 : Execute
+Scope --> Task3 : Execute
+
+Task1 --> Deadline : Cancelled (timeout)
+Task2 --> Deadline : Cancelled (timeout)
+Task3 --> Deadline : Cancelled (timeout)
+
+Task1 -.-> Success : Completed
+Task2 -.-> Success : Completed
+Task3 -.-> Success : Completed
+
+note right of Scope
+  All three risk checks run
+  concurrently. If any task
+  exceeds 25ms, the
+  CancellationTokenSource
+  cancels all remaining tasks.
+end note
 
 @enduml

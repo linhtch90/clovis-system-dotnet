@@ -1,44 +1,30 @@
 @startuml
-title Circuit Breaker — State Transitions
+title Circuit Breaker - State Transitions
 
-skinparam state {
-    BackgroundColor<<Closed>> #E8F8E8
-    BorderColor<<Closed>> #27AE60
-    BackgroundColor<<Open>> #FADBD8
-    BorderColor<<Open>> #E74C3C
-    BackgroundColor<<HalfOpen>> #FCF3CF
-    BorderColor<<HalfOpen>> #E67E22
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam rectangle {
+    BackgroundColor #E8F8E8
+    BorderColor #27AE60
+    FontColor #2C3E50
 }
 
-[*] --> Closed
+rectangle Start as "[*]" #ECF0F1
 
-state "CLOSED" as Closed <<Closed>> {
-    Requests pass through
-    Count failures
-    Threshold reached
-}
+rectangle Closed as "CLOSED\nRequests pass through\nCount failures\nThreshold reached" #E8F8E8
+rectangle Open as "OPEN\nFail fast - return fallback\nNo calls to protected resource\nReset timer running" #FADBD8
+rectangle HalfOpen as "HALF-OPEN\nAllow limited trial requests\nSuccess -> close\nFailure -> reopen" #FCF3CF
 
-state "OPEN" as Open <<Open>> {
-    Fail fast — return fallback
-    No calls to protected resource
-    Reset timer running
-}
-
-state "HALF-OPEN" as HalfOpen <<HalfOpen>> {
-    Allow limited trial requests
-    Success → close
-    Failure → reopen
-}
-
-Closed --> Open : Failure threshold\nσ × (N−1) exceeded
+Start --> Closed
+Closed --> Open : Failure threshold\nexceeded
 Open --> HalfOpen : Reset timeout\nexpired
 HalfOpen --> Closed : Trial requests\nall succeed
 HalfOpen --> Open : Any trial\nrequest fails
 
 note right of Closed
-  Normal operation.
-  Requests flow to protected
-  resource. Failures counted.
+  Normal operation. Requests flow
+  to protected resource. Failures
+  are counted.
 end note
 
 note right of Open

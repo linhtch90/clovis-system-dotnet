@@ -1,45 +1,48 @@
 @startuml
-title Little's Law — L = λ × W
+title Little's Law - L = lambda x W
 
-skinparam component {
-    BackgroundColor<<Metric>> #ECF0F1
-    BorderColor<<Metric>> #34495E
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam rectangle {
+    BackgroundColor #ECF0F1
+    BorderColor #34495E
+    FontColor #2C3E50
 }
 
-rectangle "Client\n(Arrival Source)" as Client
-rectangle "Clovis Checkout System\n(System Boundary)" as System <<Metric>>
-rectangle "λ = Arrival Rate\n(requests/second)" as Lambda <<Metric>>
-rectangle "W = Time in System\n(latency, seconds)" as Wtime <<Metric>>
-rectangle "L = Concurrency\n(requests in system)" as Lconc <<Metric>>
+rectangle Client as "Client\n(Arrival Source)"
+rectangle System as "Clovis Checkout System\n(System Boundary)"
+rectangle Lambda as "lambda = Arrival Rate\n(requests/second)"
+rectangle Wtime as "W = Time in System\n(latency, seconds)"
+rectangle Lconc as "L = Concurrency\n(requests in system)"
 
 Client --> System : Requests arrive
 System --> Lambda : Throughput measured
 System --> Wtime : Latency measured
-Lambda --> Lconc : L = λ × W
-Wtime --> Lconc : L = λ × W
+Lambda --> Lconc : L = lambda x W
+Wtime --> Lconc : L = lambda x W
 
 note right of Lambda
-  λ (lambda) = average arrival rate.
-  Requests per second entering
+  lambda (lambda) = average arrival
+  rate. Requests per second entering
   the system.
 end note
 
 note right of Wtime
-  W = average time a request
-  spends in the system (latency).
+  W = average time a request spends
+  in the system (latency).
 end note
 
 note right of Lconc
-  L = average concurrency —
-  number of requests in flight.
-  L = λ × W
+  L = average concurrency - number
+  of requests in flight.
+  L = lambda x W
 end note
 
 note bottom of System
-  Example: λ=20,000 req/s,
-  W=0.015s (15ms) → L=300
+  Example: lambda=20,000 req/s,
+  W=0.015s (15ms) -> L=300
   concurrent requests.
-  Provision 2× headroom = 600.
+  Provision 2x headroom = 600.
 end note
 
 @enduml
