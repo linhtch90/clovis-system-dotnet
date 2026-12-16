@@ -4,13 +4,13 @@ This guide shows how to extend Clovis System: add new microservices, risk checks
 
 ## Contribution Workflow
 
-![Contribution Workflow — How to Contribute to Clovis](../../diagrams/contribution-workflow.svg)
+![Contribution Workflow — How to Contribute to Clovis](../diagrams/contribution-workflow.svg)
 
 ## Service Dependency Graph
 
 Understand how services depend on each other before adding a new one:
 
-![Service Dependency Graph](../../diagrams/service-dependency-graph.svg)
+![Service Dependency Graph](../diagrams/service-dependency-graph.svg)
 
 ## Adding a New Microservice
 

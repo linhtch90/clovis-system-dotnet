@@ -4,7 +4,7 @@
 
 Understand how all services, data stores, and queues interact:
 
-![Service Dependency Graph](../../diagrams/service-dependency-graph.svg)
+![Service Dependency Graph](../diagrams/service-dependency-graph.svg)
 
 ## Architectural Decision Records (ADRs)
 

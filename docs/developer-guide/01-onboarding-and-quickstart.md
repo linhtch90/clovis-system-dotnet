@@ -13,7 +13,7 @@ Welcome to Clovis System! This guide will get you from zero to running your firs
 
 ## Repository Structure
 
-![System Context Diagram](../../diagrams/system-context.svg)
+![System Context Diagram](../diagrams/system-context.svg)
 
 ```
 clovis-system-dotnet/
@@ -86,7 +86,7 @@ dotnet run --project src/Services/Clovis.BatchProcessor
 
 Understand how a transaction flows through the system:
 
-![Request Lifecycle — Checkout Flow End-to-End](../../diagrams/request-lifecycle.svg)
+![Request Lifecycle — Checkout Flow End-to-End](../diagrams/request-lifecycle.svg)
 
 ## Sample Transaction
 

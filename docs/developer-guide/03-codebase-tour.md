@@ -35,7 +35,7 @@ public sealed class TransactionsController : ControllerBase
 
 ### Correlation Middleware
 
-![Correlation Context Flow — AsyncLocal Request Context](../../diagrams/correlation-context-flow.svg)
+![Correlation Context Flow — AsyncLocal Request Context](../diagrams/correlation-context-flow.svg)
 
 ```csharp
 public sealed class CorrelationMiddleware

@@ -139,7 +139,7 @@ private async Task WriteToDeadLetterAsync(string executionId, BulkTransactionIte
 
 ### Job Flow
 
-![EOD Settlement Reconciliation — Job Flow](../../diagrams/eod-settlement-job-flow.svg)
+![EOD Settlement Reconciliation — Job Flow](../diagrams/eod-settlement-job-flow.svg)
 
 The EOD settlement job follows this flow:
 
