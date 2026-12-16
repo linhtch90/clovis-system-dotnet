@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2c3e50"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#e74c3c"/>
+    </marker>
+    <style>
+      .label { font-family: Arial, sans-serif; font-size: 14px; fill: #2c3e50; text-anchor: middle; }
+      .formula { font-family: "Courier New", monospace; font-size: 18px; fill: #e74c3c; font-weight: bold; }
+      .value { font-family: Arial, sans-serif; font-size: 13px; fill: #34495e; }
+      .box { fill: #ecf0f1; stroke: #34495e; stroke-width: 2; rx: 8; ry: 8; }
+      .box-highlight { fill: #fdebd0; stroke: #e67e22; stroke-width: 2; rx: 8; ry: 8; }
+      .title { font-family: Arial, sans-serif; font-size: 20px; fill: #2c3e50; font-weight: bold; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <!-- Title -->
+  <text x="400" y="35" class="title">Little's Law: L = λ × W</text>
+
+  <!-- System boundary -->
+  <rect x="150" y="80" width="500" height="340" class="box"/>
+  <text x="400" y="100" class="label">Clovis Checkout System</text>
+
+  <!-- Arrival (λ) -->
+  <circle cx="200" cy="200" r="20" fill="#27ae60" stroke="#2c3e50" stroke-width="2"/>
+  <text x="200" y="165" class="label" font-size="12">Client</text>
+  <line x1="220" y1="200" x2="260" y2="200" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="240" y="185" class="label" font-size="12">λ = arrival rate</text>
+
+  <!-- Time in system (W) -->
+  <circle cx="400" cy="250" r="20" fill="#3498db" stroke="#2c3e50" stroke-width="2"/>
+  <text x="400" y="225" class="label" font-size="12">W = time in system</text>
+
+  <!-- Concurrency (L) -->
+  <circle cx="600" cy="200" r="20" fill="#9b59b6" stroke="#2c3e50" stroke-width="2"/>
+  <text x="600" y="165" class="label" font-size="12">L = concurrency</text>
+
+  <!-- Flow arrows -->
+  <path d="M260 200 Q 400 140 540 200" fill="none" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M560 200 Q 400 260 240 200" fill="none" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Formula -->
+  <text x="400" y="430" class="formula">L = λ × W</text>
+  <text x="400" y="455" class="value">20,000 req/s × 0.015 s = 300 concurrent requests</text>
+
+  <!-- Legend -->
+  <rect x="50" y="450" width="20" height="20" fill="#27ae60"/>
+  <text x="80" y="465" class="label" font-size="12">λ: Arrival rate</text>
+  <rect x="200" y="450" width="20" height="20" fill="#3498db"/>
+  <text x="230" y="465" class="label" font-size="12">W: Time in system</text>
+  <rect x="380" y="450" width="20" height="20" fill="#9b59b6"/>
+  <text x="410" y="465" class="label" font-size="12">L: Concurrency</text>
+</svg>

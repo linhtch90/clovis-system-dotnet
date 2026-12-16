@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2c3e50"/>
+    </marker>
+    <style>
+      .label { font-family: Arial, sans-serif; font-size: 13px; fill: #2c3e50; text-anchor: middle; }
+      .box { fill: #ecf0f1; stroke: #34495e; stroke-width: 2; rx: 6; ry: 6; }
+      .box-producer { fill: #e8f6f3; stroke: #1abc9c; stroke-width: 2; rx: 6; ry: 6; }
+      .box-channel { fill: #eaf2f8; stroke: #3498db; stroke-width: 3; rx: 6; ry: 6; }
+      .box-consumer { fill: #eaf2f8; stroke: #3498db; stroke-width: 2; rx: 6; ry: 6; }
+      .box-full { fill: #fdedec; stroke: #e74c3c; stroke-width: 2; rx: 6; ry: 6; }
+      .title { font-family: Arial, sans-serif; font-size: 20px; fill: #2c3e50; font-weight: bold; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <text x="400" y="35" class="title">Channel&lt;T&gt; — Backpressure &amp; Micro-Batching</text>
+
+  <!-- Producer -->
+  <rect x="50" y="80" width="160" height="100" class="box-producer"/>
+  <text x="130" y="105" class="label" font-weight="bold">Producer</text>
+  <text x="130" y="125" class="label" font-size="11">Kafka consumer /</text>
+  <text x="130" y="140" class="label" font-size="11">HTTP handler</text>
+  <text x="130" y="155" class="label" font-size="11">Writer.WriteAsync()</text>
+
+  <!-- Channel -->
+  <rect x="260" y="40" width="280" height="220" class="box-channel"/>
+  <text x="400" y="70" class="label" font-weight="bold">Channel&lt;T&gt; (Bounded)</text>
+  <text x="400" y="95" class="label" font-size="12">Capacity: 1000 items</text>
+  <text x="400" y="115" class="label" font-size="11">FullMode: Wait (backpressure)</text>
+  <text x="400" y="135" class="label" font-size="11">SingleReader / SingleWriter</text>
+
+  <!-- Items in channel -->
+  <rect x="280" y="140" width="40" height="30" fill="#3498db" rx="3"/>
+  <rect x="330" y="140" width="40" height="30" fill="#3498db" rx="3"/>
+  <rect x="380" y="140" width="40" height="30" fill="#3498db" rx="3"/>
+  <rect x="430" y="140" width="40" height="30" fill="#3498db" rx="3"/>
+  <text x="400" y="175" class="label" font-size="11">Items buffered</text>
+
+  <!-- Full state -->
+  <rect x="280" y="220" width="40" height="30" fill="#e74c3c" rx="3"/>
+  <rect x="330" y="220" width="40" height="30" fill="#e74c3c" rx="3"/>
+  <text x="400" y="250" class="label" font-size="12" fill="#e74c3c">Channel full → producer blocks</text>
+
+  <!-- Consumer -->
+  <rect x="590" y="80" width="160" height="100" class="box-consumer"/>
+  <text x="670" y="105" class="label" font-weight="bold">Consumer</text>
+  <text x="670" y="125" class="label" font-size="11">Micro-batch loop</text>
+  <text x="670" y="140" class="label" font-size="11">Reader.ReadAsync()</text>
+
+  <!-- Arrows -->
+  <line x1="210" y1="130" x2="260" y2="150" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="225" y="110" class="label" font-size="11">Write</text>
+
+  <line x1="540" y1="130" x2="590" y2="150" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="560" y="110" class="label" font-size="11">Read (batch)</text>
+
+  <!-- Backpressure -->
+  <line x1="260" y1="280" x2="130" y2="280" stroke="#e74c3c" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="180" y="260" class="label" font-size="12" fill="#e74c3c">Backpressure: producer waits</text>
+
+  <!-- Batching -->
+  <rect x="260" y="360" width="280" height="100" class="box"/>
+  <text x="400" y="385" class="label" font-weight="bold">Micro-Batch Assembly</text>
+  <text x="400" y="410" class="label" font-size="11">BatchSize = 100 items</text>
+  <text x="400" y="430" class="label" font-size="11">or BatchTimeout = 50ms</text>
+  <text x="400" y="450" class="label" font-size="11">→ Single downstream call</text>
+
+  <line x1="400" y1="260" x2="400" y2="360" stroke="#3498db" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Legend -->
+  <text x="40" y="480" class="label" font-size="11">Green: Producer | Blue: Channel (bounded, backpressure) | Red: Full channel</text>
+  <text x="40" y="495" class="label" font-size="11">Backpressure prevents memory exhaustion under load</text>
+</svg>

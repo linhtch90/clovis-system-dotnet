@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2c3e50"/>
+    </marker>
+    <style>
+      .label { font-family: Arial, sans-serif; font-size: 13px; fill: #2c3e50; text-anchor: middle; }
+      .box { fill: #ecf0f1; stroke: #34495e; stroke-width: 2; rx: 6; ry: 6; }
+      .box-l1 { fill: #e8f6f3; stroke: #1abc9c; stroke-width: 2; rx: 6; ry: 6; }
+      .box-l2 { fill: #eaf2f8; stroke: #3498db; stroke-width: 2; rx: 6; ry: 6; }
+      .box-hit { fill: #e8f8f5; stroke: #1abc9c; stroke-width: 2; rx: 4; ry: 4; }
+      .box-miss { fill: #fdedec; stroke: #e74c3c; stroke-width: 2; rx: 4; ry: 4; }
+      .title { font-family: Arial, sans-serif; font-size: 20px; fill: #2c3e50; font-weight: bold; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <text x="400" y="35" class="title">Two-Tier Near-Cache — MemoryCache + Redis + Pub/Sub</text>
+
+  <!-- Client -->
+  <rect x="30" y="80" width="120" height="80" class="box"/>
+  <text x="90" y="105" class="label" font-weight="bold">Client</text>
+
+  <!-- L1 Cache -->
+  <rect x="200" y="40" width="160" height="120" class="box-l1"/>
+  <text x="280" y="70" class="label" font-weight="bold">L1: MemoryCache</text>
+  <text x="280" y="95" class="label" font-size="11">In-process, <1ms</text>
+  <text x="280" y="115" class="label" font-size="11">No serialization</text>
+
+  <!-- L2 Cache -->
+  <rect x="420" y="40" width="160" height="120" class="box-l2"/>
+  <text x="500" y="70" class="label" font-weight="bold">L2: Redis</text>
+  <text x="500" y="95" class="label" font-size="11">Distributed, ~1-2ms</text>
+  <text x="500" y="115" class="label" font-size="11">Shared across instances</text>
+
+  <!-- Pub/Sub -->
+  <rect x="640" y="40" width="130" height="120" class="box"/>
+  <text x="705" y="70" class="label" font-weight="bold">Redis Pub/Sub</text>
+  <text x="705" y="95" class="label" font-size="11">Invalidation channel</text>
+  <text x="705" y="115" class="label" font-size="11">Cross-instance sync</text>
+
+  <!-- Cache hit path -->
+  <rect x="260" y="220" width="80" height="50" class="box-hit"/>
+  <text x="300" y="242" class="label" font-weight="bold" fill="#1abc9c">HIT</text>
+  <text x="300" y="257" class="label" font-size="10" fill="#1abc9c">Return immediately</text>
+
+  <!-- Cache miss path -->
+  <rect x="460" y="220" width="80" height="50" class="box-miss"/>
+  <text x="500" y="242" class="label" font-weight="bold" fill="#e74c3c">MISS</text>
+  <text x="500" y="257" class="label" font-size="10" fill="#e74c3c">Fetch from Redis</text>
+
+  <!-- Invalidation -->
+  <rect x="660" y="220" width="90" height="60" class="box-miss"/>
+  <text x="705" y="242" class="label" font-weight="bold" fill="#e74c3c">INVALIDATE</text>
+  <text x="705" y="257" class="label" font-size="10" fill="#e74c3c">Pub/Sub message</text>
+  <text x="705" y="272" class="label" font-size="10" fill="#e74c3c">L1 entries removed</text>
+
+  <!-- Arrows -->
+  <line x1="90" y1="120" x2="200" y2="100" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="135" y="90" class="label" font-size="11">Request</text>
+
+  <line x1="280" y1="160" x2="420" y2="100" stroke="#3498db" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="340" y="150" class="label" font-size="11" fill="#3498db">L1 miss → L2</text>
+
+  <line x1="500" y1="160" x2="640" y2="100" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="570" y="150" class="label" font-size="11">Subscribe</text>
+
+  <line x1="280" y1="200" x2="300" y2="220" stroke="#1abc9c" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="500" y1="200" x2="500" y2="220" stroke="#e74c3c" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <line x1="705" y1="160" x2="705" y2="220" stroke="#e74c3c" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <line x1="705" y1="280" x2="280" y2="280" stroke="#e74c3c" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="400" y="295" class="label" font-size="11" fill="#e74c3c">Invalidate L1 on all instances</text>
+
+  <!-- Stampede protection -->
+  <rect x="40" y="360" width="720" height="100" class="box"/>
+  <text x="400" y="385" class="label" font-weight="bold">Cache Stampede Protection</text>
+  <text x="400" y="410" class="label" font-size="12">Single-flight: Only one caller fetches from Redis</text>
+  <text x="400" y="430" class="label" font-size="12">Others wait on the same Task (Lazy/AsyncLocal)</text>
+  <text x="400" y="450" class="label" font-size="12">Prevents thundering herd on cache miss</text>
+</svg>

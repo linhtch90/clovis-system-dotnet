@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <defs>
+    <style>
+      .label { font-family: Arial, sans-serif; font-size: 13px; fill: #2c3e50; text-anchor: middle; }
+      .box { fill: #ecf0f1; stroke: #34495e; stroke-width: 2; rx: 6; ry: 6; }
+      .segment { stroke: #34495e; stroke-width: 2; }
+      .title { font-family: Arial, sans-serif; font-size: 20px; fill: #2c3e50; font-weight: bold; text-anchor: middle; }
+      .value { font-family: Arial, sans-serif; font-size: 12px; fill: #e74c3c; font-weight: bold; }
+    </style>
+  </defs>
+
+  <text x="400" y="35" class="title">Latency Budget — 15ms P99 Decomposition</text>
+
+  <!-- Pipeline -->
+  <rect x="50" y="80" width="140" height="50" class="box"/>
+  <text x="120" y="105" class="label" font-weight="bold">Edge Gateway</text>
+  <text x="120" y="120" class="value">0.5ms</text>
+
+  <rect x="250" y="80" width="140" height="50" class="box"/>
+  <text x="320" y="105" class="label" font-weight="bold">Idempotency</text>
+  <text x="320" y="120" class="value">1ms</text>
+
+  <rect x="450" y="80" width="140" height="50" class="box"/>
+  <text x="520" y="105" class="label" font-weight="bold">Risk Engine</text>
+  <text x="520" y="120" class="value">5ms</text>
+
+  <rect x="650" y="80" width="140" height="50" class="box"/>
+  <text x="720" y="105" class="label" font-weight="bold">Ledger</text>
+  <text x="720" y="120" class="value">8ms</text>
+
+  <!-- Arrows -->
+  <line x1="190" y1="105" x2="250" y2="105" stroke="#34495e" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="390" y1="105" x2="450" y2="105" stroke="#34495e" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="590" y1="105" x2="650" y2="105" stroke="#34495e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Budget bar -->
+  <rect x="50" y="220" width="700" height="40" fill="#ecf0f1" stroke="#34495e" stroke-width="2" rx="4"/>
+  <rect x="50" y="220" width="23" height="40" fill="#e74c3c" rx="4"/>       <!-- 0.5ms -->
+  <rect x="73" y="220" width="46" height="40" fill="#e67e22" rx="4"/>       <!-- 1ms -->
+  <rect x="119" y="220" width="230" height="40" fill="#f39c12" rx="4"/>     <!-- 5ms -->
+  <rect x="349" y="220" width="368" height="40" fill="#3498db" rx="4"/>     <!-- 8ms -->
+  <rect x="717" y="220" width="33" height="40" fill="#95a5a6" rx="4"/>     <!-- Buffer -->
+
+  <!-- Labels -->
+  <text x="61" y="205" class="label" font-size="11">0.5ms</text>
+  <text x="96" y="205" class="label" font-size="11">1ms</text>
+  <text x="234" y="205" class="label" font-size="11">5ms</text>
+  <text x="533" y="205" class="label" font-size="11">8ms</text>
+  <text x="733" y="205" class="label" font-size="11">0.5ms</text>
+
+  <text x="400" y="285" class="label" font-weight="bold">Total: 15.0ms P99 target</text>
+  <text x="400" y="305" class="label" font-size="12">Buffer: 0.5ms for network + serialization overhead</text>
+
+  <!-- Breakdown table -->
+  <rect x="50" y="330" width="700" height="140" class="box"/>
+  <text x="400" y="350" class="label" font-weight="bold">Component Breakdown</text>
+  <text x="70" y="375" class="label" font-size="12">Edge Gateway (RateLimit)</text>
+  <text x="650" y="375" class="label" font-size="12">0.5ms</text>
+  <text x="70" y="395" class="label" font-size="12">Idempotency (Lua SET NX PX)</text>
+  <text x="650" y="395" class="label" font-size="12">1ms</text>
+  <text x="70" y="415" class="label" font-size="12">Risk Engine (3 parallel checks)</text>
+  <text x="650" y="415" class="label" font-size="12">5ms</text>
+  <text x="70" y="435" class="label" font-size="12">Ledger (optimistic lock + outbox)</text>
+  <text x="650" y="435" class="label" font-size="12">8ms</text>
+  <text x="70" y="455" class="label" font-size="12">Network + serialization buffer</text>
+  <text x="650" y="455" class="label" font-size="12">0.5ms</text>
+</svg>

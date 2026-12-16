@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2c3e50"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#e74c3c"/>
+    </marker>
+    <style>
+      .label { font-family: Arial, sans-serif; font-size: 13px; fill: #2c3e50; text-anchor: middle; }
+      .box { fill: #ecf0f1; stroke: #34495e; stroke-width: 2; rx: 6; ry: 6; }
+      .box-inprogress { fill: #fdebd0; stroke: #e67e22; stroke-width: 2; rx: 6; ry: 6; }
+      .box-success { fill: #e8f6f3; stroke: #1abc9c; stroke-width: 2; rx: 6; ry: 6; }
+      .box-conflict { fill: #fdedec; stroke: #e74c3c; stroke-width: 2; rx: 6; ry: 6; }
+      .box-receipt { fill: #eaf2f8; stroke: #3498db; stroke-width: 2; rx: 6; ry: 6; }
+      .title { font-family: Arial, sans-serif; font-size: 20px; fill: #2c3e50; font-weight: bold; text-anchor: middle; }
+      .formula { font-family: "Courier New", monospace; font-size: 14px; fill: #e74c3c; font-weight: bold; }
+    </style>
+  </defs>
+
+  <text x="400" y="35" class="title">Idempotency State Machine — Redis Lua SET NX PX</text>
+
+  <!-- Client -->
+  <rect x="30" y="100" width="120" height="80" class="box"/>
+  <text x="90" y="125" class="label" font-weight="bold">Client</text>
+  <text x="90" y="145" class="label" font-size="11">Idempotency-Key:</text>
+  <text x="90" y="160" class="label" font-size="11">checkout-001</text>
+
+  <!-- Edge Gateway -->
+  <rect x="200" y="60" width="200" height="160" class="box"/>
+  <text x="300" y="85" class="label" font-weight="bold">Edge Gateway</text>
+  <text x="300" y="105" class="label" font-size="11">Lua: SET NX PX</text>
+  <text x="300" y="120" class="label" font-size="11">TTL: 5 min</text>
+
+  <!-- State Machine -->
+  <rect x="200" y="260" width="120" height="70" class="box"/>
+  <text x="260" y="282" class="label" font-weight="bold">NOT EXISTS</text>
+
+  <rect x="360" y="260" width="120" height="70" class="box-inprogress"/>
+  <text x="420" y="282" class="label" font-weight="bold">IN_PROGRESS</text>
+  <text x="420" y="297" class="label" font-size="11" fill="#e67e22">TTL: 5 min</text>
+
+  <rect x="200" y="370" width="120" height="70" class="box-success"/>
+  <text x="260" y="392" class="label" font-weight="bold">SUCCESS</text>
+  <text x="260" y="407" class="label" font-size="11" fill="#1abc9c">→ Complete</text>
+
+  <rect x="360" y="370" width="120" height="70" class="box-conflict"/>
+  <text x="420" y="392" class="label" font-weight="bold">409 Conflict</text>
+  <text x="420" y="407" class="label" font-size="11" fill="#e74c3c">→ In-flight</text>
+
+  <rect x="280" y="460" width="240" height="70" class="box-receipt"/>
+  <text x="400" y="482" class="label" font-weight="bold">RECEIPT (24hr TTL)</text>
+  <text x="400" y="497" class="label" font-size="11" fill="#3498db">→ Idempotent replay</text>
+
+  <!-- Arrows -->
+  <line x1="90" y1="180" x2="200" y2="140" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="260" y1="220" x2="260" y2="260" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="230" y="240" class="label" font-size="11">SET NX PX</text>
+
+  <line x1="320" y1="295" x2="320" y2="370" stroke="#1abc9c" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="290" y="335" class="label" font-size="11" fill="#1abc9c">Complete()</text>
+
+  <line x1="420" y1="295" x2="420" y2="370" stroke="#e74c3c" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="445" y="335" class="label" font-size="11" fill="#e74c3c">Duplicate in-flight</text>
+
+  <line x1="260" y1="330" x2="400" y2="460" stroke="#3498db" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="420" y1="330" x2="400" y2="460" stroke="#3498db" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <line x1="320" y1="330" x2="320" y2="260" stroke="#e67e22" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <text x="290" y="240" class="label" font-size="11" fill="#e67e22">5 min TTL expiry</text>
+
+  <!-- Explanation -->
+  <rect x="550" y="100" width="220" height="340" class="box"/>
+  <text x="660" y="125" class="label" font-weight="bold">Why Atomic?</text>
+  <text x="570" y="150" class="label" font-size="12">Lua scripts execute atomically</text>
+  <text x="570" y="170" class="label" font-size="12">in Redis — no interleaving.</text>
+  <text x="570" y="200" class="label" font-size="12">No race between GET and SET.</text>
+  <text x="660" y="230" class="label" font-weight="bold">States:</text>
+  <text x="570" y="255" class="label" font-size="11">NOT EXISTS → first request</text>
+  <text x="570" y="275" class="label" font-size="11">IN_PROGRESS → being processed</text>
+  <text x="570" y="295" class="label" font-size="11">SUCCESS → receipt cached</text>
+  <text x="570" y="315" class="label" font-size="11">409 Conflict → duplicate in-flight</text>
+  <text x="570" y="345" class="label" font-size="11">RECEIPT → idempotent replay (24hr)</text>
+</svg>

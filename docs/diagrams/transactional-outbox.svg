@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2c3e50"/>
+    </marker>
+    <style>
+      .label { font-family: Arial, sans-serif; font-size: 13px; fill: #2c3e50; text-anchor: middle; }
+      .box { fill: #ecf0f1; stroke: #34495e; stroke-width: 2; rx: 6; ry: 6; }
+      .box-txn { fill: #e8f6f3; stroke: #1abc9c; stroke-width: 3; rx: 6; ry: 6; }
+      .box-kafka { fill: #eaf2f8; stroke: #3498db; stroke-width: 2; rx: 6; ry: 6; }
+      .box-dlq { fill: #fdedec; stroke: #e74c3c; stroke-width: 2; rx: 6; ry: 6; }
+      .title { font-family: Arial, sans-serif; font-size: 20px; fill: #2c3e50; font-weight: bold; text-anchor: middle; }
+      .formula { font-family: "Courier New", monospace; font-size: 14px; fill: #e74c3c; font-weight: bold; }
+    </style>
+  </defs>
+
+  <text x="400" y="35" class="title">Transactional Outbox — Zero Dual-Write</text>
+
+  <!-- Application -->
+  <rect x="40" y="80" width="160" height="100" class="box"/>
+  <text x="120" y="105" class="label" font-weight="bold">LedgerService</text>
+  <text x="120" y="125" class="label" font-size="11">Business logic</text>
+  <text x="120" y="140" class="label" font-size="11">+ Outbox event</text>
+  <text x="120" y="155" class="label" font-size="11">(same DbContext)</text>
+
+  <!-- Single Transaction -->
+  <rect x="240" y="40" width="320" height="200" class="box-txn"/>
+  <text x="400" y="70" class="label" font-weight="bold">SINGLE ACID TRANSACTION</text>
+  <text x="400" y="95" class="label" font-size="12">BEGIN</text>
+  <text x="400" y="115" class="label" font-size="11">UPDATE accounts SET balance = ...</text>
+  <text x="400" y="135" class="label" font-size="11">INSERT INTO ledger_entries ...</text>
+  <text x="400" y="155" class="label" font-size="11">INSERT INTO outbox_events (payload)</text>
+  <text x="400" y="175" class="label" font-size="11">COMMIT</text>
+  <text x="400" y="195" class="label" font-size="11" font-style="italic">All or nothing — no dual write</text>
+
+  <!-- Arrow to transaction -->
+  <line x1="200" y1="130" x2="240" y2="140" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Outbox Relay -->
+  <rect x="240" y="280" width="160" height="100" class="box"/>
+  <text x="320" y="305" class="label" font-weight="bold">Outbox Relay</text>
+  <text x="320" y="325" class="label" font-size="11">FOR UPDATE SKIP LOCKED</text>
+  <text x="320" y="340" class="label" font-size="11">(BackgroundService)</text>
+
+  <!-- Kafka -->
+  <rect x="520" y="80" width="140" height="100" class="box-kafka"/>
+  <text x="590" y="105" class="label" font-weight="bold">Kafka</text>
+  <text x="590" y="125" class="label" font-size="11">acks=all</text>
+  <text x="590" y="140" class="label" font-size="11">idempotent producer</text>
+
+  <!-- DLQ -->
+  <rect x="520" y="220" width="140" height="100" class="box-dlq"/>
+  <text x="590" y="245" class="label" font-weight="bold">Dead Letter</text>
+  <text x="590" y="265" class="label" font-size="11">Max retries exceeded</text>
+
+  <!-- StreamProcessor -->
+  <rect x="240" y="400" width="160" height="80" class="box"/>
+  <text x="320" y="425" class="label" font-weight="bold">StreamProcessor</text>
+  <text x="320" y="445" class="label" font-size="11">Idempotent consumer</text>
+  <text x="320" y="460" class="label" font-size="11">DuplicateDetectionWindow</text>
+
+  <!-- Arrows -->
+  <line x1="400" y1="240" x2="320" y2="280" stroke="#2c3e50" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="350" y="265" class="label" font-size="11">Poll unpublished</text>
+
+  <line x1="400" y1="330" x2="520" y2="130" stroke="#3498db" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="455" y="310" class="label" font-size="11">Publish</text>
+
+  <line x1="560" y1="180" x2="560" y2="220" stroke="#e74c3c" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="585" y="205" class="label" font-size="11" fill="#e74c3c">Max retries</text>
+
+  <line x1="400" y1="330" x2="320" y2="400" stroke="#3498db" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="340" y="380" class="label" font-size="11">Consume</text>
+
+  <line x1="320" y1="480" x2="400" y2="480" stroke="#1abc9c" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="360" y="495" class="label" font-size="11">Mark published</text>
+
+  <!-- Legend -->
+  <text x="40" y="480" class="label" font-size="11">Green box: Single transaction (atomic)</text>
+  <text x="40" y="495" class="label" font-size="11">Blue: Kafka | Red: Dead Letter Queue</text>
+</svg>
