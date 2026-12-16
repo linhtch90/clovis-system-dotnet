@@ -1,8 +1,11 @@
-namespace Clovis.ArchitectureTests;
-
+using Clovis.Common.Domain;
 using NetArchTest.Rules;
+using System.Reflection;
+using System.Xml.Linq;
 using Xunit;
 using FluentAssertions;
+
+namespace Clovis.ArchitectureTests;
 
 /// <summary>
 /// Architecture governance tests ensuring clean layer separation and dependency rules.
@@ -170,9 +173,27 @@ public sealed class ArchitectureRules
     [Fact]
     public void AllPublicTypes_ShouldHaveXmlDocumentation()
     {
-        foreach (var service in Services.Concat(SharedLibraries))
+        var assemblies = Services.Concat(SharedLibraries);
+        var failures = new List<string>();
+
+        foreach (var assemblyName in assemblies)
         {
-            var assembly = Assembly.Load(service);
+            var assembly = Assembly.Load(assemblyName);
+            var xmlDocPath = Path.Combine(Path.GetDirectoryName(assembly.Location)!,
+                $"{assembly.GetName().Name}.xml");
+
+            if (!File.Exists(xmlDocPath))
+            {
+                failures.Add($"{assemblyName}: XML documentation file not generated at {xmlDocPath}");
+                continue;
+            }
+
+            var doc = XDocument.Load(xmlDocPath);
+            var members = doc.Root?.Element("members")?.Elements("member") ?? Enumerable.Empty<XElement>();
+            var documentedIds = members
+                .Select(m => m.Attribute("name")?.Value ?? string.Empty)
+                .ToHashSet(StringComparer.Ordinal);
+
             var publicTypes = Types.InAssembly(assembly)
                 .That()
                 .ArePublic()
@@ -180,13 +201,37 @@ public sealed class ArchitectureRules
 
             foreach (var type in publicTypes)
             {
-                var xmlDoc = type.GetCustomAttributes(typeof(System.Xml.Serialization.XmlTypeAttribute), false);
-                // In .NET, we check for XML documentation file generation instead
-                // This is enforced by Directory.Build.props: GenerateDocumentationFile=true
+                var typeId = $"T:{type.FullName}";
+                if (!documentedIds.Contains(typeId))
+                {
+                    failures.Add($"{assemblyName}: Public type '{type.FullName}' missing XML <summary>");
+                    continue;
+                }
+
+                foreach (var member in type.GetMembers(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+                {
+                    if (member is PropertyInfo or MethodInfo or FieldInfo or EventInfo or ConstructorInfo)
+                    {
+                        var memberId = member switch
+                        {
+                            MethodInfo m => $"M:{m.DeclaringType!.FullName}.{m.Name}({string.Join(",", m.GetParameters().Select(p => p.ParameterType.FullName))})",
+                            PropertyInfo p => $"P:{p.DeclaringType!.FullName}.{p.Name}",
+                            FieldInfo f => $"F:{f.DeclaringType!.FullName}.{f.Name}",
+                            EventInfo e => $"E:{e.DeclaringType!.FullName}.{e.Name}",
+                            ConstructorInfo c => $"M:{c.DeclaringType!.FullName}.#ctor({string.Join(",", c.GetParameters().Select(p => p.ParameterType.FullName))})",
+                            _ => string.Empty
+                        };
+                        if (!string.IsNullOrEmpty(memberId) && !documentedIds.Contains(memberId))
+                        {
+                            failures.Add($"{assemblyName}: Public member '{member.Name}' of '{type.FullName}' missing XML <summary>");
+                        }
+                    }
+                }
             }
         }
-        // If build succeeds, documentation is generated
-        Assert.True(true);
+
+        failures.Should().BeEmpty(
+            $"All public types and members in services and shared libraries must have XML documentation. Violations ({failures.Count}):{Environment.NewLine}{string.Join(Environment.NewLine, failures)}");
     }
 
     [Fact]

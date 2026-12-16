@@ -1,19 +1,23 @@
 namespace Clovis.Observability;
 
+using Clovis.Common.Domain;
 using Clovis.Observability.Logging;
 using Clovis.Observability.Middleware;
 using Clovis.Observability.Resilience;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using Serilog;
+using System.Diagnostics;
 
 /// <summary>
 /// Extension methods for registering Clovis observability services.
@@ -105,7 +109,7 @@ public static class ClovisObservabilityExtensions
 
         if (app.ApplicationServices.GetService<IConfiguration>()?.GetValue<bool>($"{ClovisObservabilityOptions.SectionName}:EnablePrometheusMetrics") == true)
         {
-            app.MapPrometheusScrapingEndpoint();
+            // Prometheus scraping endpoint is configured via AddPrometheusExporter in AddClovisObservability.
         }
 
         return app;

@@ -1,6 +1,7 @@
 namespace Clovis.EdgeGateway.RateLimit;
 
 using Clovis.Common.Domain;
+using Clovis.EdgeGateway.Configuration;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 using System.Diagnostics;

@@ -38,7 +38,6 @@ public static class ClovisOutboxExtensions
             x.AddEntityFrameworkOutbox<OutboxDbContext>(o =>
             {
                 o.QueryDelay = TimeSpan.FromSeconds(1);
-                o.UsePostgreSql();
                 o.DuplicateDetectionWindow = TimeSpan.FromHours(24);
             });
 

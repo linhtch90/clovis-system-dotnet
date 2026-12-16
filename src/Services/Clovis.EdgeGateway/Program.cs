@@ -1,11 +1,11 @@
-namespace Clovis.EdgeGateway;
-
 using Clovis.EdgeGateway.Configuration;
 using Clovis.EdgeGateway.RateLimit;
 using Clovis.Observability;
+using Clovis.Observability.Middleware;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);

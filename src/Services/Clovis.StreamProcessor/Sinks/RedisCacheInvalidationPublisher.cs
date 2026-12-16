@@ -34,7 +34,7 @@ public sealed class RedisCacheInvalidationPublisher : IAsyncDisposable
     /// </summary>
     public async Task InvalidateAsync(string key, CancellationToken cancellationToken = default)
     {
-        await _subscriber.PublishAsync(_options.Channel, key);
+        await _subscriber.PublishAsync(RedisChannel.Literal(_options.Channel), key);
         _invalidationsPublished.Add(1, new KeyValuePair<string, object?>("key_pattern", key));
     }
 

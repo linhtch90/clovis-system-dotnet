@@ -1,6 +1,7 @@
 namespace Clovis.RiskEngine.Service;
 
 using Clovis.Common.Domain;
+using Clovis.Observability.Middleware;
 using Clovis.RiskEngine.Configuration;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
@@ -78,11 +79,11 @@ public sealed class ParallelRiskEvaluationService
         var windowStart = now - (long)window.TotalMilliseconds;
 
         var pipeline = _velocityDb.CreateBatch();
-        pipeline.SortedSetRemoveRangeByScoreAsync(key, 0, windowStart);
-        pipeline.SortedSetAddAsync(key, $"{now}:{request.Amount}", now);
-        pipeline.SortedSetLengthAsync(key);
-        pipeline.KeyExpireAsync(key, window.Add(TimeSpan.FromSeconds(10)));
-        await pipeline.ExecuteAsync(cancellationToken);
+        _ = pipeline.SortedSetRemoveRangeByScoreAsync(key, 0, windowStart);
+        _ = pipeline.SortedSetAddAsync(key, $"{now}:{request.Amount}", now);
+        _ = pipeline.SortedSetLengthAsync(key);
+        _ = pipeline.KeyExpireAsync(key, window.Add(TimeSpan.FromSeconds(10)));
+        pipeline.Execute();
 
         var count = await _velocityDb.SortedSetLengthAsync(key);
         var totalAmount = await _velocityDb.SortedSetRangeByScoreWithScoresAsync(key);
@@ -124,19 +125,19 @@ public sealed class ParallelRiskEvaluationService
         var factors = new List<string>();
         var score = 0.0;
 
-        if (request.Amount > ruleSet.MaxAmount)
+        if (request.Amount > ruleSet!.MaxAmount)
         {
             score = Math.Max(score, 0.9);
-            factors.Add($"Amount exceeds maximum: {request.Amount:C} > {ruleSet.MaxAmount:C}");
+            factors.Add($"Amount exceeds maximum: {request.Amount:C} > {ruleSet!.MaxAmount:C}");
         }
 
-        if (!ruleSet.AllowedRegions.Contains(request.Region))
+        if (!ruleSet!.AllowedRegions.Contains(request.Region))
         {
             score = Math.Max(score, 0.7);
             factors.Add($"Region not allowed: {request.Region}");
         }
 
-        if (ruleSet.RequireKnownDevice && ruleSet.BlockedDevices.Contains(request.DeviceFingerprint))
+        if (ruleSet!.RequireKnownDevice && ruleSet!.BlockedDevices.Contains(request.DeviceFingerprint))
         {
             score = Math.Max(score, 0.8);
             factors.Add($"Device fingerprint blocked: {request.DeviceFingerprint}");

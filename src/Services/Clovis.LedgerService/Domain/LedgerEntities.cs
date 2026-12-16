@@ -1,7 +1,8 @@
-namespace Clovis.LedgerService.Domain;
-
+using Clovis.Common.Domain;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+
+namespace Clovis.LedgerService.Domain;
 
 /// <summary>
 /// Account balance entity with optimistic locking.

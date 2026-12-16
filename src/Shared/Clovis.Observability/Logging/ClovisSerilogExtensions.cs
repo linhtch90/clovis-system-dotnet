@@ -1,5 +1,6 @@
 namespace Clovis.Observability.Logging;
 
+using Clovis.Common.Domain;
 using Clovis.Observability;
 using Microsoft.Extensions.Options;
 using Serilog;
@@ -44,9 +45,7 @@ public static class ClovisSerilogExtensions
         return configuration
             .Enrich.With<CorrelationEnricher>()
             .Enrich.FromLogContext()
-            .Enrich.WithMachineName()
-            .Enrich.WithThreadId()
-            .Enrich.WithProcessId()
+            .Enrich.WithProperty("MachineName", Environment.MachineName)
             .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss.fff} {Level:u3}] {CorrelationId} {TenantId} {Message:lj}{NewLine}{Exception}")
             .WriteTo.OpenTelemetry(otlp =>
             {

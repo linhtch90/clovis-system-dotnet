@@ -72,6 +72,6 @@ public sealed class AnalyticsQueryService
             async _ => await _scyllaClient.GetTelemetryAsync(tenantId, bucketDay, limit, cancellationToken),
             _options.Cache.TelemetryTtl,
             _options.Cache.TelemetryTtl,
-            cancellationToken);
+            cancellationToken) ?? [];
     }
 }

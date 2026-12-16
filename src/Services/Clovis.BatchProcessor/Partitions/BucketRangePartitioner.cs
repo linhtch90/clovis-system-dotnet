@@ -1,5 +1,6 @@
 namespace Clovis.BatchProcessor.Partitions;
 
+using Clovis.BatchProcessor.Configuration;
 using Clovis.BatchProcessor.Jobs;
 using Clovis.Common.Domain;
 using Microsoft.EntityFrameworkCore;

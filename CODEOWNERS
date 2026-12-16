@@ -1,0 +1,41 @@
+# CODEOWNERS
+
+# Default owners for the entire repository
+* @clovis-system-maintainers
+
+# Platform shared libraries
+/src/Shared/Clovis.Common.Domain/ @clovis-system-maintainers
+/src/Shared/Clovis.Observability/ @clovis-system-maintainers
+/src/Shared/Clovis.Caching/ @clovis-system-maintainers
+/src/Shared/Clovis.Outbox/ @clovis-system-maintainers
+
+# Services
+/src/Services/Clovis.EdgeGateway/ @clovis-system-maintainers
+/src/Services/Clovis.IngestionService/ @clovis-system-maintainers
+/src/Services/Clovis.RiskEngine/ @clovis-system-maintainers
+/src/Services/Clovis.LedgerService/ @clovis-system-maintainers
+/src/Services/Clovis.StreamProcessor/ @clovis-system-maintainers
+/src/Services/Clovis.QueryService/ @clovis-system-maintainers
+/src/Services/Clovis.BatchProcessor/ @clovis-system-maintainers
+
+# Tests
+/src/Tests/Clovis.ArchitectureTests/ @clovis-system-maintainers
+/src/Tests/Clovis.LoadAndChaosTests/ @clovis-system-maintainers
+
+# Documentation
+/docs/ @clovis-system-maintainers
+/README.md @clovis-system-maintainers
+/CONTRIBUTING.md @clovis-system-maintainers
+
+# Configuration
+/Directory.Build.props @clovis-system-maintainers
+/global.json @clovis-system-maintainers
+/ClovisSystem.sln @clovis-system-maintainers
+
+# CI/CD
+/.github/workflows/ @clovis-system-maintainers
+/.github/ISSUE_TEMPLATE/ @clovis-system-maintainers
+/PULL_REQUEST_TEMPLATE.md @clovis-system-maintainers
+
+# Deployment
+/deploy/ @clovis-system-maintainers

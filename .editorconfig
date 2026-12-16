@@ -1,0 +1,44 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.cs]
+csharp_style_var_for_built_in_types = true
+csharp_style_var_when_type_is_apparent = true
+csharp_style_pattern_matching_over_is_with_null_check = true
+csharp_style_pattern_matching_over_as_with_null_check = true
+csharp_preferred_modifier_order = public,private,protected,internal,file,static,extern,new,sealed,override,abstract,readonly,volatile,unsafe,synchronized
+csharp_style_expression_bodied_methods = true
+csharp_style_expression_bodied_constructors = false
+csharp_style_expression_bodied_operators = true
+csharp_style_expression_bodied_properties = true
+csharp_style_expression_bodied_indexers = true
+csharp_style_expression_bodied_accessors = true
+csharp_style_expression_bodied_lambdas = true
+csharp_style_expression_bodied_local_functions = true
+csharp_style_inlined_variable_declaration = true
+csharp_prefer_braces = true
+csharp_preserve_single_line_blocks = true
+csharp_prefer_static_local_function = true
+dotnet_sort_system_directives_first = true
+dotnet_style_qualification_for_event = false
+dotnet_style_qualification_for_field = false
+dotnet_style_qualification_for_method = false
+dotnet_style_qualification_for_property = false
+dotnet_style_require_accessibility_modifiers = always
+dotnet_style_readonly_field = true
+dotnet_code_quality_unused_parameters = false
+csharp_using_directive_placement = insideNamespace
+
+[*.{md,json,yaml,yml}]
+indent_size = 2
+trim_trailing_whitespace = true
+
+[*.{csproj,props,targets}]
+indent_size = 2

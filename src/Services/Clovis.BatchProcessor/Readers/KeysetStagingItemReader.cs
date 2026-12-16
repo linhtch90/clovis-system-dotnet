@@ -86,12 +86,7 @@ public sealed class KeysetStagingItemReader<T> where T : class
     /// </summary>
     public CheckpointState GetCheckpoint()
     {
-        return new CheckpointState
-        {
-            LastSequence = _currentSequence,
-            Exhausted = _exhausted,
-            PartitionKey = _partition.PartitionKey
-        };
+        return new CheckpointState(_currentSequence, _exhausted, _partition.PartitionKey);
     }
 
     /// <summary>

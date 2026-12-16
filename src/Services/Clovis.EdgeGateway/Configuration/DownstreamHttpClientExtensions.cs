@@ -5,6 +5,7 @@ using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Options;
 using Polly;
 using Polly.Extensions.Http;
+using Clovis.Observability.Middleware;
 
 /// <summary>
 /// Extension methods for configuring downstream HTTP clients with resilience.
@@ -16,14 +17,14 @@ public static class DownstreamHttpClientExtensions
         string name,
         Action<HttpClient>? configureClient = null)
     {
-        var builder = services.AddHttpClient(name, configureClient)
+        var builder = services.AddHttpClient(name, configureClient!)
             .AddHttpMessageHandler<CorrelationPropagationHandler>();
 
         builder.AddStandardResilienceHandler(options =>
         {
             var config = services.BuildServiceProvider()
                 .GetRequiredService<IOptionsMonitor<DownstreamServicesOptions>>()
-                .Get(name);
+                .CurrentValue.Services[name];
 
             if (config.Resilience.CircuitBreakerEnabled)
             {

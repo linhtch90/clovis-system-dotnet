@@ -3,6 +3,7 @@ namespace Clovis.BatchProcessor.Processors;
 using Clovis.Common.Domain;
 using Clovis.BatchProcessor.Jobs;
 using Clovis.Observability;
+using Clovis.Observability.Middleware;
 using Microsoft.Extensions.Logging;
 using System.Diagnostics;
 

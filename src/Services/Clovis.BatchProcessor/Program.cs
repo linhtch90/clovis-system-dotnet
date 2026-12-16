@@ -1,5 +1,3 @@
-namespace Clovis.BatchProcessor;
-
 using Clovis.BatchProcessor.Configuration;
 using Clovis.BatchProcessor.Controllers;
 using Clovis.BatchProcessor.Jobs;

@@ -206,6 +206,7 @@ public enum LedgerEntryType
 /// <param name="RiskDecision">Risk decision type.</param>
 /// <param name="OccurredAt">Event occurrence timestamp.</param>
 public sealed record ValidatedTransactionEvent(
+    string TenantId,
     string EventId,
     string TransactionId,
     string AccountId,

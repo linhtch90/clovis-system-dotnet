@@ -79,10 +79,10 @@ public sealed class EodSettlementSaga : MassTransitStateMachine<EodSettlementSta
     {
         InstanceState(x => x.CurrentState);
 
-        Event(() => Started, e => e.CorrelateById(context => context.Message.TenantId + "-" + context.Message.SettlementDate));
-        Event(() => Calculated, e => e.CorrelateById(context => context.Message.TenantId + "-" + context.Message.SettlementDate));
-        Event(() => Reconciled, e => e.CorrelateById(context => context.Message.TenantId + "-" + context.Message.SettlementDate));
-        Event(() => FailedEvent, e => e.CorrelateById(context => context.Message.TenantId + "-" + context.Message.SettlementDate));
+        Event(() => Started, e => e.CorrelateBy((state, ctx) => state.TenantId == ctx.Message.TenantId && state.SettlementDate == ctx.Message.SettlementDate));
+        Event(() => Calculated, e => e.CorrelateBy((state, ctx) => state.TenantId == ctx.Message.TenantId && state.SettlementDate == ctx.Message.SettlementDate));
+        Event(() => Reconciled, e => e.CorrelateBy((state, ctx) => state.TenantId == ctx.Message.TenantId && state.SettlementDate == ctx.Message.SettlementDate));
+        Event(() => FailedEvent, e => e.CorrelateBy((state, ctx) => state.TenantId == ctx.Message.TenantId && state.SettlementDate == ctx.Message.SettlementDate));
 
         Initially(
             When(Started)

@@ -1,3 +1,5 @@
+using Cassandra;
+
 namespace Clovis.QueryService.Configuration;
 
 /// <summary>

@@ -91,7 +91,7 @@ public sealed class GlobalProblemDetailsExceptionHandler : IExceptionHandler
         problemDetails.Extensions["tenantId"] = tenantId;
         problemDetails.Extensions["traceId"] = Activity.Current?.TraceId.ToString() ?? httpContext.TraceIdentifier;
 
-        httpContext.Response.StatusCode = problemDetails.Status.Value;
+        httpContext.Response.StatusCode = problemDetails.Status ?? StatusCodes.Status500InternalServerError;
         httpContext.Response.ContentType = "application/problem+json";
 
         return await _problemDetailsService.TryWriteAsync(new ProblemDetailsContext

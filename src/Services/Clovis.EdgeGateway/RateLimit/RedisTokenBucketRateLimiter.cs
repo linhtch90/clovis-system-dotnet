@@ -1,5 +1,6 @@
 namespace Clovis.EdgeGateway.RateLimit;
 
+using Clovis.EdgeGateway.Configuration;
 using Clovis.Observability;
 using Microsoft.Extensions.Options;
 using StackExchange.Redis;
@@ -7,7 +8,7 @@ using System.Diagnostics.Metrics;
 
 /// <summary>
 /// Atomic Redis Lua token bucket rate limiter.
-/// Evaluates tenant burst quotas in a single Redis round-trip (<0.5ms).
+/// Evaluates tenant burst quotas in a single Redis round-trip (&lt;0.5ms).
 /// Emits X-RateLimit-Remaining headers or RFC 9457 HTTP 429 responses.
 /// </summary>
 public sealed class RedisTokenBucketRateLimiter : IDisposable

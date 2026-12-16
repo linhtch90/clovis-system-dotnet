@@ -99,6 +99,7 @@ public sealed class LedgerCommandService
 
                 await _outboxPublisher.PublishAsync(
                     new ValidatedTransactionEvent(
+                        TenantId: tenantId,
                         EventId: Guid.NewGuid().ToString("N"),
                         TransactionId: transactionId,
                         AccountId: accountId,

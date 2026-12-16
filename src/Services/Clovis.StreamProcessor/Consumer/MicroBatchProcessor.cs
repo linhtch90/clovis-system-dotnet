@@ -8,6 +8,7 @@ using Microsoft.Extensions.Options;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
+using System.Threading.Channels;
 
 /// <summary>
 /// Micro-batch processor using Channel&lt;T&gt; for backpressure and batching.
@@ -55,11 +56,10 @@ public sealed class MicroBatchProcessor<T> : IAsyncDisposable where T : notnull
     /// <summary>
     /// Tries to add an event to the micro-batch pipeline.
     /// </summary>
-    public ValueTask<bool> TryWriteAsync(T item, CancellationToken cancellationToken = default)
+    public async ValueTask<bool> TryWriteAsync(T item, CancellationToken cancellationToken = default)
     {
-        return _channel.Writer.TryWrite(item) 
-            ? ValueTask.FromResult(true) 
-            : _channel.Writer.WriteAsync(item, cancellationToken).AsTask().ContinueWith(_ => true, cancellationToken);
+        if (_channel.Writer.TryWrite(item)) return true;
+        return await _channel.Writer.WriteAsync(item, cancellationToken);
     }
 
     /// <summary>
@@ -104,7 +104,7 @@ public sealed class MicroBatchProcessor<T> : IAsyncDisposable where T : notnull
                     else
                     {
                         // Wait for more items with timeout
-                        var readTask = _channel.Reader.ReadAsync(timeoutCts.Token);
+                        var readTask = _channel.Reader.ReadAsync(timeoutCts.Token).AsTask();
                         var completedTask = await Task.WhenAny(readTask, Task.Delay(_options.BatchTimeout, _cts.Token));
                         
                         if (completedTask == readTask && readTask.IsCompletedSuccessfully)
@@ -163,7 +163,7 @@ public sealed class MicroBatchProcessor<T> : IAsyncDisposable where T : notnull
             _batchLatency.Record(stopwatch.Elapsed.TotalMilliseconds);
             _batchSize.Record(batchCopy.Count);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             stopwatch.Stop();
             // Batch failed - could implement retry logic here

@@ -1,11 +1,10 @@
-namespace Clovis.RiskEngine;
-
 using Clovis.RiskEngine.Configuration;
 using Clovis.RiskEngine.Service;
 using Clovis.Observability;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);

@@ -4,6 +4,7 @@ using Clovis.Observability;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using StackExchange.Redis;
+using System.Collections.Concurrent;
 using System.Diagnostics.Metrics;
 
 /// <summary>
@@ -136,7 +137,7 @@ public sealed class TwoTierNearCache<TKey, TValue> : IDisposable where TKey : no
         var json = await _l2Cache.StringGetAsync(l2Key);
         if (json.IsNullOrEmpty) return default;
 
-        return System.Text.Json.JsonSerializer.Deserialize<TValue>(json!);
+        return System.Text.Json.JsonSerializer.Deserialize<TValue>((string)json!);
     }
 
     private async Task SetL2Async(string l2Key, TValue value, TimeSpan ttl, CancellationToken cancellationToken)
@@ -161,7 +162,7 @@ public sealed class TwoTierNearCache<TKey, TValue> : IDisposable where TKey : no
     {
         _ = Task.Run(async () =>
         {
-            await _subscriber.SubscribeAsync(_options.InvalidationChannel, (channel, message) =>
+            await _subscriber.SubscribeAsync(RedisChannel.Literal(_options.InvalidationChannel), (channel, message) =>
             {
                 var key = message.ToString();
                 if (typeof(TKey) == typeof(string) && key is TKey typedKey)
@@ -179,7 +180,7 @@ public sealed class TwoTierNearCache<TKey, TValue> : IDisposable where TKey : no
         var keyString = key.ToString();
         if (!string.IsNullOrEmpty(keyString))
         {
-            await _subscriber.PublishAsync(_options.InvalidationChannel, keyString);
+            await _subscriber.PublishAsync(RedisChannel.Literal(_options.InvalidationChannel), keyString);
         }
     }
 

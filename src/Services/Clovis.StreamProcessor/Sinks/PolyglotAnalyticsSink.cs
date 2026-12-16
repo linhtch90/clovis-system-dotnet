@@ -2,6 +2,7 @@ namespace Clovis.StreamProcessor.Sinks;
 
 using Clovis.Common.Domain;
 using Clovis.Observability;
+using Clovis.Observability.Middleware;
 using Clovis.StreamProcessor.Configuration;
 using Microsoft.Extensions.Options;
 using System.Diagnostics;

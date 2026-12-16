@@ -10,7 +10,7 @@ public sealed class ClovisObservabilityOptions
     /// <summary>
     /// Service name for telemetry.
     /// </summary>
-    public string ServiceName { get; init; } = "clovis";
+    public string ServiceName { get; set; } = "clovis";
 
     /// <summary>
     /// OTLP endpoint for traces/metrics/logs.

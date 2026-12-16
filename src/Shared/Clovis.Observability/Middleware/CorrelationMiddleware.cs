@@ -40,7 +40,7 @@ public sealed class CorrelationMiddleware
         var requestContext = new RequestContext(
             CorrelationId: correlationId,
             TenantId: tenantId,
-            IdempotencyKey: idempotencyKeyHeader is { Length: > 0 } ? new IdempotencyKey(idempotencyKeyHeader) : null,
+            IdempotencyKey: idempotencyKeyHeader is { Length: > 0 } ? new IdempotencyKey(idempotencyKeyHeader) : (IdempotencyKey?)null,
             UserId: userId);
 
         RequestContextHolder.Set(requestContext);

@@ -235,6 +235,45 @@ docker build -f deploy/docker/Dockerfile.dotnet10 \
 
 ---
 
+## Research & Further Reading
+
+Clovis is designed as a **teaching and research artifact**, not just a codebase. Every architectural decision is rooted in distributed systems research, paired with compilable .NET 10 code, benchmarks, and production configs.
+
+### Core Research Topics
+
+| Topic | Source | Where in Clovis |
+|-------|--------|-----------------|
+| **Little's Law** (`L = λ × W`) | John Little, 1961 | [Series 4 · Part 2](docs/blog-series/series-4-performance-lab/02-littles-law-usl.md) — connection pool sizing, HPA |
+| **Universal Scalability Law (USL)** | Neil Gunther, 1993 | [Series 4 · Part 2](docs/blog-series/series-4-performance-lab/02-littles-law-usl.md) — optimal concurrency, retrograde point |
+| **Erlang C (M/M/c queueing)** | Agner Krarup Erlang, 1917 | [Series 4 · Part 2](docs/blog-series/series-4-performance-lab/02-littles-law-usl.md) — wait-time prediction |
+| **CAP Theorem** | Eric Brewer, 2000 | [Series 2 · Part 4](docs/blog-series/series-2-fintech-architecture/04-distributed-reliability.md) — eventual consistency |
+| **Transactional Outbox** | Various (Microservices patterns) | [Series 1 · Part 7](docs/blog-series/series-1-building-microservices/07-transactional-outbox.md) — EF Core + MassTransit, zero dual-write |
+| **Saga Pattern** | Various (Microservices patterns) | [Series 3 · Part 3](docs/blog-series/series-3-dotnet10-deep-dive/03-zero-dual-writes.md) — EOD settlement saga |
+| **Idempotency (`SET NX PX`)** | Redis atomic operations | [Series 1 · Part 6](docs/blog-series/series-1-building-microservices/06-idempotency-at-the-edge.md) — exactly-once at the edge |
+| **Structured Concurrency** | Various (structured parallelism) | [Series 3 · Part 1](docs/blog-series/series-3-dotnet10-deep-dive/01-virtual-threads-equivalent.md) — `StructuredTaskScope` |
+| **Two-Tier Near-Cache** | Various (cache hierarchies) | [Series 1 · Part 5](docs/blog-series/series-1-building-microservices/05-two-tier-cache.md) — MemoryCache + Redis + Pub/Sub |
+| **GC Tuning / PGO / R2R** | .NET runtime team | [Series 4 · Parts 3–4](docs/blog-series/series-4-performance-lab/) — Server GC, `DOTNET_GCHeapHardLimit`, ReadyToRun + TieredPGO |
+| **Chaos Engineering** | Netflix Chaos Monkey | [Series 3 · Part 5](docs/blog-series/series-3-dotnet10-deep-dive/05-chaos-engineering.md) — Simmy fault injection |
+
+### Recommended External Reading
+
+These references informed Clovis's design and are cited throughout the blog series:
+
+- **Designing Data-Intensive Applications** — Martin Kleppmann (distributed systems, consistency, stream processing)
+- **Release It!** — Michael T. Nygard (production readiness, stability patterns, circuit breakers)
+- **Building Microservices** — Sam Newman (service boundaries, communication, deployment)
+- **Domain-Driven Design** — Eric Evans (ubiquitous language, bounded contexts, aggregates)
+- **The Practice of System and Network Administration** — Limoncelli et al. (capacity planning, monitoring)
+- **Universal Scalability Law** — Neil Gunther (quantitative scalability modeling)
+- **Little's Law** — John D. C. Little (queueing theory foundation)
+
+### Reproducibility
+
+Each blog post links to a tagged commit for exact reproduction. Look for the "Reproducible at" link at the end of each post, or browse [GitHub Releases](https://github.com/linhtch90/clovis-system-dotnet/releases) for tagged versions.
+
+---
+
+
 ## Kubernetes Deployment
 
 ```bash

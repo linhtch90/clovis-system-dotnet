@@ -22,12 +22,12 @@
     <ProjectReference Include="..\..\Shared\Clovis.Observability\Clovis.Observability.csproj" />
     <ProjectReference Include="..\..\Shared\Clovis.Caching\Clovis.Caching.csproj" />
     <ProjectReference Include="..\..\Shared\Clovis.Outbox\Clovis.Outbox.csproj" />
-    <ProjectReference Include="..\Services\Clovis.EdgeGateway\Clovis.EdgeGateway.csproj" />
-    <ProjectReference Include="..\Services\Clovis.IngestionService\Clovis.IngestionService.csproj" />
-    <ProjectReference Include="..\Services\Clovis.RiskEngine\Clovis.RiskEngine.csproj" />
-    <ProjectReference Include="..\Services\Clovis.LedgerService\Clovis.LedgerService.csproj" />
-    <ProjectReference Include="..\Services\Clovis.StreamProcessor\Clovis.StreamProcessor.csproj" />
-    <ProjectReference Include="..\Services\Clovis.QueryService\Clovis.QueryService.csproj" />
-    <ProjectReference Include="..\Services\Clovis.BatchProcessor\Clovis.BatchProcessor.csproj" />
+    <ProjectReference Include="..\..\Services\Clovis.EdgeGateway\Clovis.EdgeGateway.csproj" />
+    <ProjectReference Include="..\..\Services\Clovis.IngestionService\Clovis.IngestionService.csproj" />
+    <ProjectReference Include="..\..\Services\Clovis.RiskEngine\Clovis.RiskEngine.csproj" />
+    <ProjectReference Include="..\..\Services\Clovis.LedgerService\Clovis.LedgerService.csproj" />
+    <ProjectReference Include="..\..\Services\Clovis.StreamProcessor\Clovis.StreamProcessor.csproj" />
+    <ProjectReference Include="..\..\Services\Clovis.QueryService\Clovis.QueryService.csproj" />
+    <ProjectReference Include="..\..\Services\Clovis.BatchProcessor\Clovis.BatchProcessor.csproj" />
   </ItemGroup>
 </Project>

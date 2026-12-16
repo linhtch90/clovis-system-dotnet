@@ -1,3 +1,6 @@
+using Cassandra;
+using Confluent.Kafka;
+
 namespace Clovis.StreamProcessor.Configuration;
 
 /// <summary>

@@ -1,5 +1,3 @@
-namespace Clovis.QueryService;
-
 using Clovis.QueryService.Adapters;
 using Clovis.QueryService.Configuration;
 using Clovis.Observability;

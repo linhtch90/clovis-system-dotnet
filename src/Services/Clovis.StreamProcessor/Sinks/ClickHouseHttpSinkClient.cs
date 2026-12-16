@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using System.Text;
+using System.Text.Json;
 
 /// <summary>
 /// ClickHouse HTTP sink using JSONEachRow format for bulk inserts.

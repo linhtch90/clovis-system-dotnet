@@ -1,5 +1,4 @@
-namespace Clovis.StreamProcessor;
-
+using Clovis.Common.Domain;
 using Clovis.StreamProcessor.Configuration;
 using Clovis.StreamProcessor.Consumer;
 using Clovis.StreamProcessor.Sinks;
@@ -7,6 +6,7 @@ using Clovis.Observability;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using Confluent.Kafka;
 using StackExchange.Redis;
 using System.Net.Http;

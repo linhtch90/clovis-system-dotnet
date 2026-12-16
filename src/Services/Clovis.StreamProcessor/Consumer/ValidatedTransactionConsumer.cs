@@ -39,7 +39,6 @@ public sealed class ValidatedTransactionConsumer : BackgroundService
             EnableAutoCommit = _options.Kafka.EnableAutoCommit,
             MaxPollIntervalMs = (int)_options.Kafka.MaxPollInterval.TotalMilliseconds,
             SessionTimeoutMs = (int)_options.Kafka.SessionTimeout.TotalMilliseconds,
-            MaxPollRecords = _options.Kafka.MaxPollRecords,
             EnablePartitionEof = true
         };
         _consumer = new ConsumerBuilder<string, string>(kafkaConfig).Build();

@@ -2,7 +2,9 @@ namespace Clovis.IngestionService.Orchestration;
 
 using Clovis.Common.Domain;
 using Clovis.Caching;
+using Clovis.IngestionService.Configuration;
 using Clovis.Observability;
+using Clovis.Observability.Middleware;
 using Clovis.Outbox;
 using Microsoft.Extensions.Options;
 using System.Diagnostics;
@@ -100,6 +102,7 @@ public sealed class IngestionOrchestrationUseCase
 
         await _outboxPublisher.PublishAsync(
             new ValidatedTransactionEvent(
+                TenantId: tenantId,
                 EventId: Guid.NewGuid().ToString("N"),
                 TransactionId: finalReceipt.TransactionId,
                 AccountId: command.AccountId,

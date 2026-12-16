@@ -1,5 +1,7 @@
 namespace Clovis.BatchProcessor.Jobs;
 
+using Clovis.Common.Domain;
+
 /// <summary>
 /// EOD Settlement job interface for Hangfire scheduling.
 /// </summary>

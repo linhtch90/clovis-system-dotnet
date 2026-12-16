@@ -1,5 +1,6 @@
 namespace Clovis.BatchProcessor.Jobs;
 
+using Clovis.BatchProcessor.Configuration;
 using Clovis.BatchProcessor.Partitions;
 using Clovis.BatchProcessor.Processors;
 using Clovis.BatchProcessor.Readers;
@@ -9,6 +10,7 @@ using Clovis.Observability;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using System.Diagnostics;
+using System.Text.Json;
 
 /// <summary>
 /// Orchestrates batch job execution with partitioned parallel processing.
