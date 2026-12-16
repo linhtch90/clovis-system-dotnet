@@ -113,7 +113,7 @@ jobs:
 
       - name: Extract metadata for EdgeGateway
         id: meta-gateway
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}/clovis-edge-gateway
           tags: |
