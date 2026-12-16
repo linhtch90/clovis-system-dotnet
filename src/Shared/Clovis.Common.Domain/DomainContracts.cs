@@ -32,7 +32,7 @@ public sealed record RequestContext(
 /// </summary>
 public static class RequestContextHolder
 {
-    private static readonly AsyncLocal<RequestContext> _current = new();
+    private static readonly AsyncLocal<RequestContext?> _current = new();
 
     /// <summary>
     /// Gets the current request context for the async flow.

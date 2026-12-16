@@ -2,6 +2,7 @@ namespace Clovis.Observability.Middleware;
 
 using Clovis.Common.Domain;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Diagnostics;
 

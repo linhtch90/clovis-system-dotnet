@@ -1,12 +1,11 @@
 namespace Clovis.Observability.Resilience;
 
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using Polly;
 using Polly.CircuitBreaker;
-using Polly.Bulkhead;
-using Polly.Retry;
-using Polly.Timeout;
 using System.Diagnostics.Metrics;
 
 /// <summary>
@@ -14,7 +13,7 @@ using System.Diagnostics.Metrics;
 /// </summary>
 public sealed class ClovisResilienceRegistry : IDisposable
 {
-    private readonly ResiliencePipelineProvider<string> _pipelineProvider;
+    private readonly Polly.ResiliencePipelineProvider<string> _pipelineProvider;
     private readonly Meter _meter;
     private readonly Counter<long> _circuitBreakerStateChanges;
     private readonly Counter<long> _bulkheadRejections;
@@ -116,21 +115,21 @@ public sealed class ClovisResilienceRegistry : IDisposable
             });
         }
 
-        _pipelineProvider = new ResiliencePipelineProvider<string>(new[]
+        _pipelineProvider = new Polly.ResiliencePipelineProvider<string>(new[]
         {
-            new KeyValuePair<string, ResiliencePipeline>("default", builder.Build())
+            new KeyValuePair<string, Polly.ResiliencePipeline>("default", builder.Build())
         });
     }
 
     /// <summary>
     /// Gets the default resilience pipeline.
     /// </summary>
-    public ResiliencePipeline DefaultPipeline => _pipelineProvider.GetPipeline("default");
+    public Polly.ResiliencePipeline DefaultPipeline => _pipelineProvider.GetPipeline("default");
 
     /// <summary>
     /// Gets a named resilience pipeline.
     /// </summary>
-    public ResiliencePipeline GetPipeline(string name) => _pipelineProvider.GetPipeline(name);
+    public Polly.ResiliencePipeline GetPipeline(string name) => _pipelineProvider.GetPipeline(name);
 
     public void Dispose()
     {
@@ -151,7 +150,7 @@ public static class ClovisResilienceExtensions
     {
         services.Configure<ClovisResilienceOptions>(configuration.GetSection(ClovisResilienceOptions.SectionName));
         services.AddSingleton<ClovisResilienceRegistry>();
-        services.AddSingleton<ResiliencePipelineProvider<string>>(sp => sp.GetRequiredService<ClovisResilienceRegistry>());
+        services.AddSingleton<Polly.ResiliencePipelineProvider<string>>(sp => sp.GetRequiredService<ClovisResilienceRegistry>());
         services.AddHealthChecks().AddCheck<ResilienceHealthCheck>("resilience");
         return services;
     }
